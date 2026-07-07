@@ -88,7 +88,7 @@ async function checkStreams() {
             const stream = streams.get(channel);
             chrome.notifications.create(`live-${channel}`, {
                 type: "basic",
-                iconUrl: "icons\\TwPing_128.png",
+                iconUrl: "icons/TwPing_128.png",
                 title: `${stream.user_name} is live!`,
                 message: stream.title
             });
