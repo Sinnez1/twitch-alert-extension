@@ -72,21 +72,19 @@ async function requestTwitchApi(endpoint) {
     return response.json()
 }
 
-// query stream status for channels and store in local storage
+// query stream status by their unique ids for channels and store in local storage
 async function checkStreams() {
     const query = CHANNELS.map(channel => `user_login=${channel.toLowerCase()}`).join('&');
     const { data } = await requestTwitchApi(`streams?${query}`);
-    const liveChannels = new Set(data.map(stream => stream.user_login.toLowerCase()));
+    const { notifiedStreamIds = {} } = await chrome.storage.local.get("notifiedStreamIds");
 
-    const { previouslyLive = [] } = await chrome.storage.local.get("previouslyLive");
-    const prevSet = new Set(previouslyLive);
+    const currentStreamIds = {};
 
-    const streams = new Map(data.map(stream => [stream.user_login.toLowerCase(), stream]));
-
-    for (const channel of liveChannels) {
-        if (!prevSet.has(channel)) {
-            const stream = streams.get(channel);
-            chrome.notifications.create(`live-${channel}`, {
+    for (const stream of data) {
+        const user = stream.user_login.toLowerCase();
+        currentStreamIds[user] = stream.id;
+        if (notifiedStreamIds[user] !== stream.id) {
+            chrome.notifications.create(`live-${user}`, {
                 type: "basic",
                 iconUrl: "icons/TwPing_128.png",
                 title: `${stream.user_name} is live!`,
@@ -94,7 +92,8 @@ async function checkStreams() {
             });
         }
     }
-    await chrome.storage.local.set({ previouslyLive: [...liveChannels] });
+    console.log(currentStreamIds);
+    await chrome.storage.local.set({ notifiedStreamIds: currentStreamIds });
 }
 
 chrome.runtime.onInstalled.addListener(() => {
