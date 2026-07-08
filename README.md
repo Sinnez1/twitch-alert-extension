@@ -11,6 +11,26 @@ get new token
 retry once
 
 
+Extension installed
+        │
+        ▼
+Resolve usernames → /users
+        │
+        ▼
+Store Twitch IDs in chrome.storage.local
+        │
+        ▼
+Every minute
+        │
+        ▼
+Query /streams?user_id=...
+        │
+        ▼
+Compare stream IDs
+        │
+        ▼
+Notify if stream ID changed
+
 background.js
 │
 ├── getToken()

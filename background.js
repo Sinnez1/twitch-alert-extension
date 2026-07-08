@@ -25,7 +25,6 @@ async function getToken() {
             throw new Error(`Status: ${response.status}`);
         }
         const data = await response.json()
-        console.log(data)
         const token = data.access_token; //set token
         const expiryTime = Date.now() + data.expires_in * 1000; //set expiry
 
@@ -74,17 +73,27 @@ async function requestTwitchApi(endpoint) {
 
 // query stream status by their unique ids for channels and store in local storage
 async function checkStreams() {
-    const query = CHANNELS.map(channel => `user_login=${channel.toLowerCase()}`).join('&');
+    let { twitchUsers = [] } = await chrome.storage.local.get("twitchUsers");
+
+    if (twitchUsers.length === 0) {
+        twitchUsers = await getUserIds();
+        await chrome.storage.local.set({ twitchUsers });
+    }
+    if (twitchUsers.length === 0) {
+        console.warn("No valid Twitch users resolved.");
+        return;
+    }
+
+    const query = twitchUsers.map(user => `user_id=${user.id}`).join('&');
     const { data } = await requestTwitchApi(`streams?${query}`);
     const { notifiedStreamIds = {} } = await chrome.storage.local.get("notifiedStreamIds");
 
     const currentStreamIds = {};
-
     for (const stream of data) {
-        const user = stream.user_login.toLowerCase();
-        currentStreamIds[user] = stream.id;
-        if (notifiedStreamIds[user] !== stream.id) {
-            chrome.notifications.create(`live-${user}`, {
+        const userId = stream.user_id;
+        currentStreamIds[userId] = stream.id;
+        if (notifiedStreamIds[userId] !== stream.id) {
+            chrome.notifications.create(`live-${userId}`, {
                 type: "basic",
                 iconUrl: "icons/TwPing_128.png",
                 title: `${stream.user_name} is live!`,
@@ -96,8 +105,32 @@ async function checkStreams() {
     await chrome.storage.local.set({ notifiedStreamIds: currentStreamIds });
 }
 
-chrome.runtime.onInstalled.addListener(() => {
-    chrome.alarms.create("checkLive", { periodInMinutes: 1 });
+async function getUserIds() {
+    const query = CHANNELS.map(channel => `login=${channel.toLowerCase()}`).join('&');
+    const { data } = await requestTwitchApi(`users?${query}`);
+    const found = new Set(data.map(user => user.login));
+    for (const channel of CHANNELS) {
+        if (!found.has(channel.toLowerCase())) {
+            console.warn(`Unknown Twitch user: ${channel}`); // tell user if channel is gone (renamed or deleted)
+        }
+    }
+    return data.map(user => ({
+        id: user.id,
+        login: user.login,
+        displayName: user.display_name
+    }));
+}
+
+chrome.runtime.onInstalled.addListener(async () => {
+    try {
+        const users = await getUserIds();
+        await chrome.storage.local.set({
+            twitchUsers: users
+        });
+        chrome.alarms.create("checkLive", { periodInMinutes: 1 });
+    } catch (error) {
+        console.error(error)
+    }
 });
 
 chrome.alarms.onAlarm.addListener(async (alarm) => {
