@@ -1,9 +1,15 @@
 import { CLIENT_ID, CLIENT_SECRET } from "./config.js";
 
-const CHANNELS = ["broken_kkj", "facerman01", "nekobiiii", "medoubleyou"]
+// const CHANNELS = ["broken_kkj", "facerman01", "nekobiiii", "medoubleyou"]
 const TOKEN_URL = "https://id.twitch.tv/oauth2/token";
 const API_BASE = "https://api.twitch.tv/helix/";
 const TOKEN_BUFFER = 60 * 1000; // refresh token 1 minute before expiry
+
+// get tracked channels
+async function getTrackedChannels() {
+    const { channels = [] } = await chrome.storage.sync.get("channels");
+    return channels;
+}
 
 // get auth token
 async function getToken() {
@@ -73,12 +79,24 @@ async function requestTwitchApi(endpoint) {
 
 // query stream status by their unique ids for channels and store in local storage
 async function checkStreams() {
+    const channels = await getTrackedChannels();
+    if (channels.length === 0) {
+        console.warn("No channels to track.");
+        return;
+    }
+
     let { twitchUsers = [] } = await chrome.storage.local.get("twitchUsers");
 
-    if (twitchUsers.length === 0) {
-        twitchUsers = await getUserIds();
+    // rebuild id list if tracked channels have changed
+    const cachedLogins = new Set(twitchUsers.map(user => user.login));
+    const wantedLogins = new Set(channels.map(channel => channel.toLowerCase()));
+    const loginsMatch = cachedLogins.size === wantedLogins.size && wantedLogins.isSubset(cachedLogins);
+
+    if (!loginsMatch) {
+        twitchUsers = await getUserIds(channels);
         await chrome.storage.local.set({ twitchUsers });
     }
+
     if (twitchUsers.length === 0) {
         console.warn("No valid Twitch users resolved.");
         return;
@@ -105,28 +123,30 @@ async function checkStreams() {
     await chrome.storage.local.set({ notifiedStreamIds: currentStreamIds });
 }
 
-async function getUserIds() {
-    const query = CHANNELS.map(channel => `login=${channel.toLowerCase()}`).join('&');
+// get unique user id for channels
+async function getUserIds(channels) {
+    const query = channels.map(channel => `login=${channel.toLowerCase()}`).join('&');
     const { data } = await requestTwitchApi(`users?${query}`);
-    const found = new Set(data.map(user => user.login));
-    for (const channel of CHANNELS) {
+    const found = new Set(data.map(user => user.login.toLowerCase()));
+    for (const channel of channels) {
         if (!found.has(channel.toLowerCase())) {
             console.warn(`Unknown Twitch user: ${channel}`); // tell user if channel is gone (renamed or deleted)
         }
     }
     return data.map(user => ({
         id: user.id,
-        login: user.login,
+        login: user.login.toLowerCase(),
         displayName: user.display_name
     }));
 }
 
 chrome.runtime.onInstalled.addListener(async () => {
     try {
-        const users = await getUserIds();
-        await chrome.storage.local.set({
-            twitchUsers: users
-        });
+        const channels = await getTrackedChannels();
+        if (channels.length > 0) {
+            const users = await getUserIds(channels);
+            await chrome.storage.local.set({ twitchUsers: users });
+        }
         chrome.alarms.create("checkLive", { periodInMinutes: 1 });
     } catch (error) {
         console.error(error)
