@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Twitch Live Pinger — Settings</title>
+        <style>
+            body { 
+                    font-family: system-ui, sans-serif; 
+                    width: 400px; 
+                    padding: 16px; 
+            }
+            h2 { 
+                    margin-top: 0; 
+            }
+            #channelList { 
+                list-style: none; 
+                padding: 0; 
+                margin: 12px 0; 
+            }
+            #channelList li {
+                display: flex; 
+                justify-content: space-between; 
+                align-items: center;
+                padding: 6px 8px; 
+                border-bottom: 1px solid #eee;
+            }
+            #channelList button { background: none; 
+                border: none; 
+                color: #e91916;
+                cursor: pointer; 
+                font-weight: bold; 
+            }
+            .add-row { 
+                display: flex; 
+                gap: 8px;                     
+                margin-bottom: 8px; 
+            }
+            .add-row input { 
+                flex: 1; 
+                padding: 6px; 
+            }
+            textarea { 
+                width: 100%; 
+                height: 60px; 
+                margin-top: 8px; 
+            }
+            .io-row { 
+                display: flex; 
+                gap: 8px; 
+                margin-top: 12px; 
+            }
+                #status { 
+                font-size: 12px; 
+                color: green; 
+                margin-top: 8px; 
+                height: 14px; 
+            }
+        </style>
+    </head>
+    <body>
+    <h2>Tracked Channels</h2>
+
+    <div class="add-row">
+        <input type="text" id="channelInput" placeholder="channel name">
+        <button id="addBtn">Add</button>
+    </div>
+
+    <ul id="channelList"></ul>
+
+    <h3>Bulk add (comma or newline separated)</h3>
+    <textarea id="bulkInput" placeholder="channel1, channel2"></textarea>
+    <button id="bulkAddBtn">Add All</button>
+
+    <div class="io-row">
+        <button id="exportBtn">Export List</button>
+        <button id="importBtn">Import List</button>
+        <input type="file" id="importFile" accept=".json" hidden>
+    </div>
+
+    <div id="status"></div>
+
+    <script src="options.js"></script>
+    </body>
+</html>

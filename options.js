@@ -1,0 +1,96 @@
+const channelListElements = document.getElementById("channelList");
+const statusElements = document.getElementById("status");
+
+function showStatus(msg) {
+    statusElements.textContent = msg;
+    /*
+    setTimeout(() => {
+        statusElements.textContent = "", 2000;
+    });
+    */
+}
+
+async function saveChannels(channels) {
+    const channelSet = new Set(channels.map(channel => channel.trim().toLowerCase()).filter(channel => channel.length > 0));
+    const sortedChannels = [...channelSet].sort();
+    await chrome.storage.sync.set({ channels: sortedChannels});
+    return sortedChannels;
+}
+
+async function getChannels() {
+    const { channels = [] } = await chrome.storage.sync.get("channels");
+    return channels
+}
+
+// gets current channel list from storage and adds new channels to it
+async function updateChannelList(newChannels) {
+    const channels = await getChannels();
+    const additions = Array.isArray(newChannels) ? newChannels : [newChannels]; // converts to an array if its a single channel
+    return saveChannels([...channels, ...additions]);
+}
+
+// create a channel list item for all channels
+async function renderChannelList() {
+    const channels = await getChannels();
+    channelListElements.innerHTML = "";
+    channels.forEach(channel => {
+        const li = document.createElement("li");
+        li.textContent = channel;
+        const removeButton = document.createElement("button");
+        removeButton.textContent = "X";
+        removeButton.addEventListener("click", async () => {
+            const updatedChannels = channels.filter(c => c !== channel);
+            await saveChannels(updatedChannels);
+            renderChannelList();
+        });
+        li.appendChild(removeButton);
+        channelListElements.appendChild(li);
+    });
+}
+
+// add a single channel
+document.getElementById("addBtn").addEventListener("click", async () => {
+    const input = document.getElementById("channelInput");
+    const name = input.value.trim();
+    if (!name) {
+        return
+    }
+    await updateChannelList(name)
+    input.value = "";
+    renderChannelList();
+    showStatus(`Added channel: ${name}`);
+});
+
+// add multiple channels from bulk add
+document.getElementById("bulkAddBtn").addEventListener("click", async () => {
+    const input = document.getElementById("bulkChannelInput");
+    const rawInput = input.value;
+    const names = rawInput.split(/[,\n]+/).map(name => name.trim()).filter(name => name.length > 0);
+    if (names.length === 0) {
+        return
+    }
+    await updateChannelList([...names])
+    input.value = "";
+    renderChannelList();
+    showStatus(`Added channels: ${names.join(", ")}`);
+});
+
+function exportToJsonFile(jsonData) {
+    const jsonString = JSON.stringify(jsonData, null, 4);
+    const blob = new Blob([jsonString], { 
+        type: "application/json" 
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "wanted-channels.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 100); // ensure the URL is revoked after the download has started
+    URL.revokeObjectURL(url); // clean up memory
+};
+
+// export button to get current channel list as json
+document.getElementById("exportBtn").addEventListener("click", async () => {
+    const channels = await getChannels();
+    exportToJsonFile(channels);
+});
