@@ -8,8 +8,8 @@
         "service_worker": "background.js",
         "type": "module"
     },
+    
     "action": {
-        "default_popup": "popup.html",
         "default_icon": {
             "16": "icons/TwPing_16.png",
             "48": "icons/TwPing_48.png",

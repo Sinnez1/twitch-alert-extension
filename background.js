@@ -90,8 +90,10 @@ async function checkStreams() {
     // rebuild id list if tracked channels have changed
     const cachedLogins = new Set(twitchUsers.map(user => user.login));
     const wantedLogins = new Set(channels.map(channel => channel.toLowerCase()));
-    const loginsMatch = cachedLogins.size === wantedLogins.size && wantedLogins.isSubset(cachedLogins);
+    const loginsMatch = cachedLogins.size === wantedLogins.size 
+                        && [...wantedLogins].every(login => cachedLogins.has(login));
 
+    //if mismatch, rebuild the twitchUsers list and store it in local storage
     if (!loginsMatch) {
         twitchUsers = await getUserIds(channels);
         await chrome.storage.local.set({ twitchUsers });

@@ -1,3 +1,4 @@
+# Token caching and retrival
 get cached token
       ↓
 make request
@@ -11,13 +12,14 @@ get new token
 retry once
 
 
+# General architecture
 Extension installed
         │
         ▼
 Resolve usernames → /users
         │
         ▼
-Store Twitch IDs in chrome.storage.local
+Store Twitch IDs in chrome.storage.sync
         │
         ▼
 Every minute
@@ -31,6 +33,7 @@ Compare stream IDs
         ▼
 Notify if stream ID changed
 
+# APIs called
 background.js
 │
 ├── getToken()
@@ -40,4 +43,31 @@ background.js
 ├── checkStreams()
 │
 └── alarm listener
+
+# Import system
+User clicks Import
+        │
+        ▼
+Hidden file input is clicked
+        │
+        ▼
+User selects wanted-channels.json
+        │
+        ▼
+change event fires
+        │
+        ▼
+Get selected file
+        │
+        ▼
+Read file as text
+        │
+        ▼
+JSON.parse(text)
+        │
+        ▼
+JavaScript object/array
+        │
+        ▼
+Use the imported data
 

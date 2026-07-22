@@ -94,3 +94,31 @@ document.getElementById("exportBtn").addEventListener("click", async () => {
     const channels = await getChannels();
     exportToJsonFile(channels);
 });
+
+// import button to load a json file and add channels to the list
+document.getElementById('importBtn').addEventListener('click', () => {
+  document.getElementById('importFile').click();
+});
+
+document.getElementById('importFile').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) {
+    return;
+  }
+  try {
+    const text = await file.text();
+    const importedJSON = JSON.parse(text);
+    if (!Array.isArray(importedJSON)) {
+        throw new Error('JSON should be an array of channel names.');
+    }
+    await updateChannelList(importedJSON);
+    renderChannelList();
+    showStatus(`Imported ${imported.length} channel(s).`);
+  } catch (err) {
+    showStatus('Import failed: invalid file.');
+  }
+  e.target.value = '';
+});
+
+// populates the list upon opening page
+renderChannelList();
