@@ -172,3 +172,25 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
         console.error("Error checking streams:", error);
     }
 });
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message.type === "MANUAL_REFRESH") {
+        handleManualRefresh(sendResponse);
+        return true
+    }
+});
+
+async function handleManualRefresh(sendResponse) {
+    try {
+        await checkStreams();
+        sendResponse({
+            success: true
+        });
+    } catch (e) {
+        console.error("Manual refresh failed: ", e);
+        sendResponse({
+            success: false
+        });
+    }
+
+}

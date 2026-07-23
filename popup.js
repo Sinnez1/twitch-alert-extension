@@ -1,3 +1,5 @@
+
+// loads the popup based on desired channels in options 
 async function renderPopup() {
     const {
         twitchUsers = [],
@@ -45,5 +47,35 @@ async function renderPopup() {
     const lastCheckedElement = document.getElementById("lastChecked");
     lastCheckedElement.textContent = `Last checked: ${new Date(lastChecked).toLocaleTimeString()}`;
 }
+
+const btn = document.getElementById("refreshBtn");
+// refresh button for popup list
+btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    btn.textContent = "Refreshing...";
+
+    try {
+        const response = await chrome.runtime.sendMessage( {
+            type: "MANUAL_REFRESH"
+        });
+        if (response && response.success) {
+            await renderPopup();
+            btn.textContent = "Refresh"
+        } else {
+            btn.textContent = "Refresh failed";
+            setTimeout(() => {
+                btn.textContent = "Refresh";
+            }, 5000);
+        }
+    } catch (e) {
+        console.error("Refresh message failed: ", e);
+        btn.textContent = "Refresh failed";
+        setTimeout(() => {
+            btn.textContent = "Refresh";
+        }, 5000);
+    }
+    btn.disabled = false;
+})
+
 
 renderPopup();

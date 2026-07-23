@@ -9,6 +9,17 @@ body {
     padding: 2px 6px 6px;
 }
 
+#refreshBtn {
+    font-size: 12px;
+    margin-right: 6px;
+}
+
+.footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;   
+}
+
 .channel {
     padding: 6px 0;
     border-bottom: 1px solid #eee;
@@ -26,6 +37,7 @@ body {
 
 .title {
     font-size: 12px;
+    margin-left: 12px;
     color: black;
 }
 
