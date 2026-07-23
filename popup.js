@@ -23,8 +23,8 @@ async function renderPopup() {
 
     for (const user of sortedUsers) {
         const stream = liveStreams[user.id]
-        const div = document.createElement("div");
-        div.className = "channel";
+        const channelDiv = document.createElement("div");
+        channelDiv.className = "channel";
 
         let nameSpan = document.createElement("span");
         if (stream) {
@@ -32,17 +32,32 @@ async function renderPopup() {
             nameSpan.textContent = `● ${stream.userName}`;
 
             const titleDiv = document.createElement("div");
+
+            const statsDiv = document.createElement("div");
+            statsDiv.className = "stats"
+            const gameSpan = document.createElement("span")
+            const viewersSpan = document.createElement("span")
+
+
             titleDiv.className = "title";
             titleDiv.textContent = stream.title;
+            gameSpan.className = "gameTitle"
+            gameSpan.textContent = stream.gameName;
+            viewersSpan.className = "viewers"
+            viewersSpan.innerHTML = `<img src="icons/person-icon.svg" alt="👤" id="viewer-icon"> ${stream.viewerCount}`;
 
-            div.appendChild(nameSpan);
-            div.appendChild(titleDiv);
+            channelDiv.appendChild(nameSpan);
+            channelDiv.appendChild(titleDiv);
+            statsDiv.append(gameSpan);
+            statsDiv.append(viewersSpan);
+
+            channelDiv.append(statsDiv);
         } else {
             nameSpan.className = "offline";
             nameSpan.textContent = `○ ${user.displayName}`;
-            div.appendChild(nameSpan);
+            channelDiv.appendChild(nameSpan);
         }
-        channelListElements.append(div);
+        channelListElements.append(channelDiv);
     }
     const lastCheckedElement = document.getElementById("lastChecked");
     lastCheckedElement.textContent = `Last checked: ${new Date(lastChecked).toLocaleTimeString()}`;

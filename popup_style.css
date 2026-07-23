@@ -14,6 +14,31 @@ body {
     margin-right: 6px;
 }
 
+.stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center; 
+}
+
+.gameTitle {
+    font-size: 11px;
+    margin-left: 12px;
+    font-weight: bold;
+}
+
+.viewers {
+    font-size: 12px;
+    margin-right: 12px;
+}
+
+#viewer-icon {
+    width: 16px;          
+    height: 16px;
+    display: inline-block;
+    vertical-align: middle;
+    fill: currentColor;  
+}
+
 .footer {
     display: flex;
     justify-content: space-between;
@@ -34,6 +59,7 @@ body {
 .offline {
     color: #7a7979;
 }
+
 
 .title {
     font-size: 12px;
