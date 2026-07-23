@@ -22,7 +22,7 @@ async function renderPopup() {
             nameSpan.className = "live";
             nameSpan.textContent = `● ${stream.userName}`;
 
-            const titleDiv = document.create("div");
+            const titleDiv = document.createElement("div");
             titleDiv.className = "title";
             titleDiv.textContent = stream.title;
 
