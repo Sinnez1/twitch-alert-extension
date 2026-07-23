@@ -1,0 +1,30 @@
+body {
+    width: 300px;
+    font-family: system-ui, sans-serif;
+    padding: 8px;
+}
+
+.channel {
+    padding: 6px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.live {
+    color: #a10303;
+    font-weight: bold;
+}
+
+.offline {
+    color: #7a7979;
+}
+
+.title {
+    font-size: 12px;
+    color: black;
+}
+
+#lastChecked {
+    font-size: 10px;
+    color: black;
+    margin-top: 8px;
+}

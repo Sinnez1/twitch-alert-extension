@@ -109,9 +109,18 @@ async function checkStreams() {
     const { notifiedStreamIds = {} } = await chrome.storage.local.get("notifiedStreamIds");
 
     const currentStreamIds = {};
+    const liveStreams = {}; // holds streams that are currently live
     for (const stream of data) {
         const userId = stream.user_id;
         currentStreamIds[userId] = stream.id;
+        liveStreams[userId] = {
+            userName: stream.user_name,
+            title: stream.title,
+            gameName: stream.game_name,
+            viewerCount: stream.viewer_count,
+            startedAt: stream.started_at
+        };
+        
         if (notifiedStreamIds[userId] !== stream.id) {
             chrome.notifications.create(`live-${userId}`, {
                 type: "basic",
@@ -122,7 +131,11 @@ async function checkStreams() {
         }
     }
     console.log(currentStreamIds);
-    await chrome.storage.local.set({ notifiedStreamIds: currentStreamIds });
+    await chrome.storage.local.set({ 
+        notifiedStreamIds: currentStreamIds,
+        liveStreams: liveStreams,
+        lastChecked: Date.now() // to store the last time streams were checked, meant to show in popup
+    });
 }
 
 // get unique user id for channels
@@ -144,11 +157,7 @@ async function getUserIds(channels) {
 
 chrome.runtime.onInstalled.addListener(async () => {
     try {
-        const channels = await getTrackedChannels();
-        if (channels.length > 0) {
-            const users = await getUserIds(channels);
-            await chrome.storage.local.set({ twitchUsers: users });
-        }
+        await checkStreams();
         chrome.alarms.create("checkLive", { periodInMinutes: 1 });
     } catch (error) {
         console.error(error)
