@@ -2,6 +2,11 @@ body {
     width: 300px;
     font-family: system-ui, sans-serif;
     padding: 8px;
+    margin: 0;
+}
+
+#channelList {
+    padding: 2px 6px 6px;
 }
 
 .channel {
@@ -12,6 +17,7 @@ body {
 .live {
     color: #a10303;
     font-weight: bold;
+    font-size: 14px;
 }
 
 .offline {
@@ -24,7 +30,7 @@ body {
 }
 
 #lastChecked {
-    font-size: 10px;
+    font-size: 12px;
     color: black;
     margin-top: 8px;
 }

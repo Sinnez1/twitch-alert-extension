@@ -12,10 +12,17 @@ async function renderPopup() {
         return
     }
 
-    for (const user of twitchUsers) {
+    // live channels appear first
+    const sortedUsers = [...twitchUsers].sort((a, b) => {
+        const aLive = liveStreams[a.id] ? 1 : 0;
+        const bLive = liveStreams[b.id] ? 1 : 0;
+        return bLive - aLive;
+    })
+
+    for (const user of sortedUsers) {
         const stream = liveStreams[user.id]
-        const li = document.createElement("li");
-        li.className = "channel";
+        const div = document.createElement("div");
+        div.className = "channel";
 
         let nameSpan = document.createElement("span");
         if (stream) {
@@ -26,17 +33,17 @@ async function renderPopup() {
             titleDiv.className = "title";
             titleDiv.textContent = stream.title;
 
-            li.appendChild(nameSpan);
-            li.appendChild(titleDiv);
+            div.appendChild(nameSpan);
+            div.appendChild(titleDiv);
         } else {
             nameSpan.className = "offline";
             nameSpan.textContent = `○ ${user.displayName}`;
-            li.appendChild(nameSpan);
+            div.appendChild(nameSpan);
         }
-        channelListElements.append(li);
+        channelListElements.append(div);
     }
     const lastCheckedElement = document.getElementById("lastChecked");
-    lastChecked.textContent = `Last checked: ${new Date(lastChecked).toLocaleTimeString()}`;
+    lastCheckedElement.textContent = `Last checked: ${new Date(lastChecked).toLocaleTimeString()}`;
 }
 
 renderPopup();
