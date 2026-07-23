@@ -113,7 +113,7 @@ document.getElementById('importFile').addEventListener('change', async (e) => {
     }
     await updateChannelList(importedJSON);
     renderChannelList();
-    showStatus(`Imported ${imported.length} channel(s).`);
+    showStatus(`Imported ${importedJSON.length} channel(s).`);
   } catch (err) {
     showStatus('Import failed: invalid file.');
   }
