@@ -1,3 +1,5 @@
+const LIVE_STREAM_LINK = "https://twitch.tv/";
+
 
 // loads the popup based on desired channels in options 
 async function renderPopup() {
@@ -26,10 +28,15 @@ async function renderPopup() {
         const channelDiv = document.createElement("div");
         channelDiv.className = "channel";
 
-        let nameSpan = document.createElement("span");
+        let nameSpan = document.createElement("a");
+        nameSpan.href = `${LIVE_STREAM_LINK}${user.login}`;
+        nameSpan.target = "_blank";
+        nameSpan.style.cursor = "pointer";
+        nameSpan.style = "text-decoration:none";
+        nameSpan.rel = "noopener noreferrer";
         if (stream) {
             nameSpan.className = "live";
-            nameSpan.textContent = `● ${stream.userName}`;
+            nameSpan.textContent = `● ${user.displayName}`;
 
             const titleDiv = document.createElement("div");
 
