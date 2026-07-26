@@ -4,6 +4,8 @@ import { CLIENT_ID, CLIENT_SECRET } from "./config.js";
 const TOKEN_URL = "https://id.twitch.tv/oauth2/token";
 const API_BASE = "https://api.twitch.tv/helix/";
 const TOKEN_BUFFER = 60 * 1000; // refresh token 1 minute before expiry
+const NOTIF_LIVE_LENGTH = 5; // "live-"
+const TWITCH_PAGE = "https://twitch.tv/";
 
 // get tracked channels
 async function getTrackedChannels() {
@@ -122,7 +124,7 @@ async function checkStreams() {
         };
         
         if (notifiedStreamIds[userId] !== stream.id) {
-            chrome.notifications.create(`live-${userId}`, {
+            chrome.notifications.create(`live-${stream.user_login}`, {
                 type: "basic",
                 iconUrl: "icons/TwPing_128.png",
                 title: `${stream.user_name} is live!`,
@@ -154,6 +156,15 @@ async function getUserIds(channels) {
         displayName: user.display_name
     }));
 }
+
+// opens the twitch page if we click on notification
+chrome.notifications.onClicked.addListener((notificationId) => {
+    const userLogin = notificationId.slice(NOTIF_LIVE_LENGTH); //extract streamers user login after "live-"
+    chrome.tabs.create( {
+        url: `${TWITCH_PAGE}${userLogin}`
+    });
+    chrome.notifications.clear(notificationId);
+});
 
 chrome.runtime.onInstalled.addListener(async () => {
     try {
