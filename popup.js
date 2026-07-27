@@ -99,5 +99,10 @@ btn.addEventListener("click", async () => {
     btn.disabled = false;
 })
 
+const optionsBtn = document.getElementById("optionsBtn")
+optionsBtn.addEventListener("click", () => {
+    chrome.runtime.openOptionsPage();
+});
+
 
 renderPopup();
