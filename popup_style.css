@@ -33,14 +33,14 @@ body {
 .viewers {
     font-size: 12px;
     margin-right: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
 }
 
 #viewer-icon {
-    width: 16px;          
-    height: 16px;
-    display: inline-block;
-    vertical-align: middle;
-    fill: currentColor;  
+    width: 13px;          
+    height: 13px;
 }
 
 .footer {
