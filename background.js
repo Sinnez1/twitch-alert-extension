@@ -1,9 +1,7 @@
 import { CLIENT_ID, CLIENT_SECRET } from "./config.js";
+import { getToken } from "./auth.js";
 
-// const CHANNELS = ["broken_kkj", "facerman01", "nekobiiii", "medoubleyou"]
-const TOKEN_URL = "https://id.twitch.tv/oauth2/token";
 const API_BASE = "https://api.twitch.tv/helix/";
-const TOKEN_BUFFER = 60 * 1000; // refresh token 1 minute before expiry
 const NOTIF_LIVE_LENGTH = 5; // "live-"
 const TWITCH_PAGE = "https://twitch.tv/";
 
@@ -11,38 +9,6 @@ const TWITCH_PAGE = "https://twitch.tv/";
 async function getTrackedChannels() {
     const { channels = [] } = await chrome.storage.sync.get("channels");
     return channels;
-}
-
-// get auth token
-async function getToken() {
-    const { twitchToken, tokenExpiry } = await chrome.storage.local.get(["twitchToken", "tokenExpiry"]);
-    if (twitchToken && tokenExpiry && Date.now() < tokenExpiry - TOKEN_BUFFER) {
-        return twitchToken;
-    }
-    const body = new URLSearchParams( {
-        client_id: CLIENT_ID,
-        client_secret: CLIENT_SECRET,
-        grant_type: 'client_credentials'
-    });
-    try {
-        const response = await fetch(TOKEN_URL, {
-            method: 'POST',
-            body: body
-        });
-        if (!response.ok) {
-            throw new Error(`Status: ${response.status}`);
-        }
-        const data = await response.json()
-        const token = data.access_token; //set token
-        const expiryTime = Date.now() + data.expires_in * 1000; //set expiry
-
-        await chrome.storage.local.set({ twitchToken: token, tokenExpiry: expiryTime });
-
-        return token
-    } catch (error) {
-        console.error(error);
-        throw error;
-    }
 }
 
 async function twitchApiRequest(endpoint, accessToken) {
