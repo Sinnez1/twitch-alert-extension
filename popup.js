@@ -1,6 +1,5 @@
 const LIVE_STREAM_LINK = "https://twitch.tv/";
 
-
 // loads the popup based on desired channels in options 
 async function renderPopup() {
     const {

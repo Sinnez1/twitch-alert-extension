@@ -1,5 +1,7 @@
-import { CLIENT_ID } from "../config.js";
-import { getToken } from "../auth.js";
+import { CLIENT_ID } from "./config.js";
+import { getToken } from "./auth.js";
+
+const API_BASE = "https://api.twitch.tv/helix/";
 
 async function twitchApiRequest(endpoint, accessToken) {
     return fetch(`${API_BASE}${endpoint}`, {
@@ -11,7 +13,7 @@ async function twitchApiRequest(endpoint, accessToken) {
 }
 
 // common function to request from Twitch API
-async function requestTwitchApi(endpoint) {
+export async function requestTwitchApi(endpoint) {
     let accessToken = await getToken()
     let response = await twitchApiRequest(endpoint, accessToken);
 
@@ -36,7 +38,7 @@ async function requestTwitchApi(endpoint) {
 }
 
 // get unique user id for channels
-async function getUserIds(channels) {
+export async function getUserIds(channels) {
     const query = channels.map(channel => `login=${channel.toLowerCase()}`).join('&');
     const { data } = await requestTwitchApi(`users?${query}`);
     const found = new Set(data.map(user => user.login.toLowerCase()));

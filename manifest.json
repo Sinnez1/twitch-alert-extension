@@ -5,7 +5,7 @@
     "permissions": ["alarms", "notifications", "storage"],
     "host_permissions": [ "https://api.twitch.tv/*", "https://id.twitch.tv/*" ],
     "background": {
-        "service_worker": "background.js",
+        "service_worker": "src/background.js",
         "type": "module"
     },
     
