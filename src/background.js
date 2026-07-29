@@ -58,7 +58,7 @@ async function checkStreams() {
         if (notifiedStreamIds[userId] !== stream.id) {
             chrome.notifications.create(`live-${stream.user_login}`, {
                 type: "basic",
-                iconUrl: "icons/TwPing_128.png",
+                iconUrl: "../icons/TwPing_128.png",
                 title: `${stream.user_name} is live!`,
                 message: stream.title
             });
