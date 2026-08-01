@@ -30,3 +30,15 @@ export async function setPopupNotifiedStream( {notifiedStreamIds, liveStreams} )
     });
 }
 
+//get currently live streams for the popup
+export async function getLiveStreams() {
+    const { liveStreams = {} } = await chrome.storage.local.get("liveStreams");
+    return liveStreams;
+}
+
+// get the last time streams were checked for the popup
+export async function getLastChecked() {
+    const { lastChecked } = await chrome.storage.local.get("lastChecked");
+    return lastChecked;
+}
+

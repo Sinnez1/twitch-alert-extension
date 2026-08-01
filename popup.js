@@ -1,12 +1,60 @@
+import { getTwitchUsers, getLiveStreams, getLastChecked } from "./src/storage.js";
+
 const LIVE_STREAM_LINK = "https://twitch.tv/";
+
+function sortByLiveStatus(twitchUsers, liveStreams) {
+    return [...twitchUsers].sort((a, b) => {
+        const aLive = liveStreams[a.id] ? 1 : 0;
+        const bLive = liveStreams[b.id] ? 1 : 0;
+        return bLive - aLive;
+    });
+}
+
+function renderChannelRow(user, stream) {
+    const channelDiv = document.createElement("div");
+    channelDiv.className = "channel";
+
+    let nameSpan = document.createElement("a");
+    nameSpan.href = `${LIVE_STREAM_LINK}${user.login}`;
+    nameSpan.target = "_blank";
+    nameSpan.style.cursor = "pointer";
+    nameSpan.style = "text-decoration:none";
+    nameSpan.rel = "noopener noreferrer"; //prevents url hijacking and omits tracking headers
+    if (stream) {   
+        nameSpan.className = "live";
+        nameSpan.textContent = `● ${user.displayName}`;
+
+        const titleDiv = document.createElement("div");
+
+        const statsDiv = document.createElement("div");
+        statsDiv.className = "stats"
+        const gameSpan = document.createElement("span")
+        const viewersSpan = document.createElement("span")
+
+
+        titleDiv.className = "title";
+        titleDiv.textContent = stream.title;
+        gameSpan.className = "gameTitle"
+        gameSpan.textContent = stream.gameName;
+        viewersSpan.className = "viewers"
+        viewersSpan.innerHTML = `<img src="icons/person-icon.svg" alt="👤" id="viewer-icon"> ${stream.viewerCount}`;
+
+        statsDiv.append(gameSpan, viewersSpan);
+        channelDiv.append(nameSpan, titleDiv, statsDiv);
+    } else {
+        nameSpan.className = "offline";
+        nameSpan.textContent = `○ ${user.displayName}`;
+        channelDiv.appendChild(nameSpan);
+    }
+    return channelDiv;
+}
+
 
 // loads the popup based on desired channels in options 
 async function renderPopup() {
-    const {
-        twitchUsers = [],
-        liveStreams = [],
-        lastChecked
-    } = await chrome.storage.local.get(['twitchUsers', 'liveStreams', 'lastChecked']);
+    const twitchUsers = await getTwitchUsers();
+    const liveStreams = await getLiveStreams();
+    const lastChecked = await getLastChecked();
 
     const channelListElements = document.getElementById('channelList');
     channelListElements.textContent = "";
@@ -16,54 +64,12 @@ async function renderPopup() {
     }
 
     // live channels appear first
-    const sortedUsers = [...twitchUsers].sort((a, b) => {
-        const aLive = liveStreams[a.id] ? 1 : 0;
-        const bLive = liveStreams[b.id] ? 1 : 0;
-        return bLive - aLive;
-    })
+    const sortedUsers = sortByLiveStatus(twitchUsers, liveStreams);
 
     for (const user of sortedUsers) {
         const stream = liveStreams[user.id]
-        const channelDiv = document.createElement("div");
-        channelDiv.className = "channel";
 
-        let nameSpan = document.createElement("a");
-        nameSpan.href = `${LIVE_STREAM_LINK}${user.login}`;
-        nameSpan.target = "_blank";
-        nameSpan.style.cursor = "pointer";
-        nameSpan.style = "text-decoration:none";
-        nameSpan.rel = "noopener noreferrer";
-        if (stream) {
-            nameSpan.className = "live";
-            nameSpan.textContent = `● ${user.displayName}`;
-
-            const titleDiv = document.createElement("div");
-
-            const statsDiv = document.createElement("div");
-            statsDiv.className = "stats"
-            const gameSpan = document.createElement("span")
-            const viewersSpan = document.createElement("span")
-
-
-            titleDiv.className = "title";
-            titleDiv.textContent = stream.title;
-            gameSpan.className = "gameTitle"
-            gameSpan.textContent = stream.gameName;
-            viewersSpan.className = "viewers"
-            viewersSpan.innerHTML = `<img src="icons/person-icon.svg" alt="👤" id="viewer-icon"> ${stream.viewerCount}`;
-
-            channelDiv.appendChild(nameSpan);
-            channelDiv.appendChild(titleDiv);
-            statsDiv.append(gameSpan);
-            statsDiv.append(viewersSpan);
-
-            channelDiv.append(statsDiv);
-        } else {
-            nameSpan.className = "offline";
-            nameSpan.textContent = `○ ${user.displayName}`;
-            channelDiv.appendChild(nameSpan);
-        }
-        channelListElements.append(channelDiv);
+        channelListElements.append(renderChannelRow(user, stream));
     }
     const lastCheckedElement = document.getElementById("lastChecked");
     lastCheckedElement.textContent = `Last checked: ${new Date(lastChecked).toLocaleTimeString()}`;
@@ -83,20 +89,23 @@ btn.addEventListener("click", async () => {
             await renderPopup();
             btn.textContent = "Refresh"
         } else {
-            btn.textContent = "Refresh failed";
-            setTimeout(() => {
-                btn.textContent = "Refresh";
-            }, 5000);
+            showRefreshFailed(btn);
         }
     } catch (e) {
         console.error("Refresh message failed: ", e);
-        btn.textContent = "Refresh failed";
-        setTimeout(() => {
-            btn.textContent = "Refresh";
-        }, 5000);
+        showRefreshFailed(btn);
+
+    } finally {
+        btn.disabled = false; // clean up in case other functions get stuck and don't re-enable the button
     }
-    btn.disabled = false;
 })
+
+function showRefreshFailed(btn) {
+    btn.textContent = "Refresh failed";
+    setTimeout(() => {
+        btn.textContent = "Refresh";
+    }, 5000);
+}
 
 const optionsBtn = document.getElementById("optionsBtn")
 optionsBtn.addEventListener("click", () => {
