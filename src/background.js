@@ -1,15 +1,11 @@
 import { CLIENT_ID, CLIENT_SECRET } from "./config.js";
 import { getToken } from "./auth.js";
 import { requestTwitchApi, getUserIds } from "./twitch.js";
+import { getTrackedChannels, getTwitchUsers, setTwitchUsers, getNotifiedStreamIds, setPopupNotifiedStream } from "./storage.js";
 
 const NOTIF_LIVE_LENGTH = 5; // "live-"
 const TWITCH_PAGE = "https://twitch.tv/";
 
-// get tracked channels
-async function getTrackedChannels() {
-    const { channels = [] } = await chrome.storage.sync.get("channels");
-    return channels;
-}
 
 // query stream status by their unique ids for channels and store in local storage
 async function checkStreams() {
@@ -19,9 +15,9 @@ async function checkStreams() {
         return;
     }
 
-    let { twitchUsers = [] } = await chrome.storage.local.get("twitchUsers");
+    let twitchUsers = await getTwitchUsers();
 
-    // rebuild id list if tracked channels have changed
+    // rebuild id list if tracked channels have changed compared to local storage
     const cachedLogins = new Set(twitchUsers.map(user => user.login));
     const wantedLogins = new Set(channels.map(channel => channel.toLowerCase()));
     const loginsMatch = cachedLogins.size === wantedLogins.size 
@@ -30,7 +26,7 @@ async function checkStreams() {
     //if mismatch, rebuild the twitchUsers list and store it in local storage
     if (!loginsMatch) {
         twitchUsers = await getUserIds(channels);
-        await chrome.storage.local.set({ twitchUsers });
+        await setTwitchUsers(twitchUsers);
     }
 
     if (twitchUsers.length === 0) {
@@ -40,7 +36,7 @@ async function checkStreams() {
 
     const query = twitchUsers.map(user => `user_id=${user.id}`).join('&');
     const { data } = await requestTwitchApi(`streams?${query}`);
-    const { notifiedStreamIds = {} } = await chrome.storage.local.get("notifiedStreamIds");
+    const { notifiedStreamIds = {} } = await getNotifiedStreamIds();
 
     const currentStreamIds = {};
     const liveStreams = {}; // holds streams that are currently live
@@ -65,11 +61,7 @@ async function checkStreams() {
         }
     }
     console.log(currentStreamIds);
-    await chrome.storage.local.set({ 
-        notifiedStreamIds: currentStreamIds,
-        liveStreams: liveStreams,
-        lastChecked: Date.now() // to store the last time streams were checked, meant to show in popup
-    });
+    await setPopupNotifiedStream({ notifiedStreamIds: currentStreamIds, liveStreams });
 }
 
 // opens the twitch page if we click on notification

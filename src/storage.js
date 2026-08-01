@@ -1,0 +1,32 @@
+// get tracked channels synced across devices
+export async function getTrackedChannels() {
+    const { channels = [] } = await chrome.storage.sync.get("channels");
+    return channels;
+}
+
+// returns the twitch users locally
+export async function getTwitchUsers() {
+    const { twitchUsers = [] } = await chrome.storage.local.get("twitchUsers");
+    return twitchUsers;
+}
+
+// sets twitch users in local storage
+export async function setTwitchUsers(twitchUsers) {
+    await chrome.storage.local.set({ twitchUsers });
+}
+
+// return live streams that have already been notified to user
+export async function getNotifiedStreamIds() {
+    const { notifiedStreamIds = {} } = await chrome.storage.local.get("notifiedStreamIds");
+    return notifiedStreamIds;
+}
+
+// used for the popup.html
+export async function setPopupNotifiedStream( {notifiedStreamIds, liveStreams} ) {
+    await chrome.storage.local.set({ 
+        notifiedStreamIds: notifiedStreamIds,
+        liveStreams: liveStreams,
+        lastChecked: Date.now() // to store the last time streams were checked, meant to show in popup
+    });
+}
+
