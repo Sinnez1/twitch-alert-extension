@@ -1,7 +1,9 @@
 import { CLIENT_ID } from "./config.js";
 import { getToken } from "./auth.js";
+import { Logger } from "./utils/logger.js";
 
 const API_BASE = "https://api.twitch.tv/helix/";
+const logger = new Logger("Twitch");
 
 async function twitchApiRequest(endpoint, accessToken) {
     return fetch(`${API_BASE}${endpoint}`, {
@@ -27,11 +29,12 @@ export async function requestTwitchApi(endpoint) {
         response = await twitchApiRequest(endpoint, accessToken);
     }
 
-    console.log("Rate limit:", response.headers.get("Ratelimit-Limit"));
-    console.log("Remaining:", response.headers.get("Ratelimit-Remaining"));
-    console.log("Resets at:", new Date(response.headers.get("Ratelimit-Reset") * 1000).toLocaleTimeString())
+    logger.info("Rate limit:", response.headers.get("Ratelimit-Limit"), 
+                "Remaining:", response.headers.get("Ratelimit-Remaining"), 
+                "Resets at:", new Date(response.headers.get("Ratelimit-Reset") * 1000).toLocaleTimeString());
 
     if (!response.ok) {
+        logger.error(`Twitch API Error, Status: ${response.status}`);
         throw new Error(`Twitch API Error, Status: ${response.status}`);
     }
     return response.json()
@@ -44,7 +47,7 @@ export async function getUserIds(channels) {
     const found = new Set(data.map(user => user.login.toLowerCase()));
     for (const channel of channels) {
         if (!found.has(channel.toLowerCase())) {
-            console.warn(`Unknown Twitch user: ${channel}`); // tell user if channel is gone (renamed or deleted)
+            logger.warn(`Unknown Twitch user: ${channel}`); // tell user if channel is gone (renamed or deleted)
         }
     }
     return data.map(user => ({

@@ -2,16 +2,18 @@ import { CLIENT_ID, CLIENT_SECRET } from "./config.js";
 import { getToken } from "./auth.js";
 import { requestTwitchApi, getUserIds } from "./twitch.js";
 import { getTrackedChannels, getTwitchUsers, setTwitchUsers, getNotifiedStreamIds, setPopupNotifiedStream } from "./storage.js";
+import { Logger } from "./utils/logger.js";
 
 const NOTIF_LIVE_LENGTH = 5; // "live-"
 const TWITCH_PAGE = "https://twitch.tv/";
+const logger = new Logger("Background");
 
 
 // query stream status by their unique ids for channels and store in local storage
 async function checkStreams() {
     const channels = await getTrackedChannels();
     if (channels.length === 0) {
-        console.warn("No channels to track.");
+        logger.warn("No channels to track.");
         return;
     }
 
@@ -30,7 +32,7 @@ async function checkStreams() {
     }
 
     if (twitchUsers.length === 0) {
-        console.warn("No valid Twitch users resolved.");
+        logger.warn("No valid Twitch users resolved.");
         return;
     }
 
@@ -60,7 +62,7 @@ async function checkStreams() {
             });
         }
     }
-    console.log(currentStreamIds);
+    logger.info("Current stream Ids: ", currentStreamIds);
     await setPopupNotifiedStream({ notifiedStreamIds: currentStreamIds, liveStreams });
 }
 
@@ -78,7 +80,7 @@ chrome.runtime.onInstalled.addListener(async () => {
         await checkStreams();
         chrome.alarms.create("checkLive", { periodInMinutes: 1 });
     } catch (error) {
-        console.error(error)
+        logger.error("Setup failure: ", error)
     }
 });
 
@@ -87,7 +89,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     try {
         await checkStreams();
     } catch (error) {
-        console.error("Error checking streams:", error);
+        logger.error("Error checking streams:", error);
     }
 });
 
@@ -105,7 +107,7 @@ async function handleManualRefresh(sendResponse) {
             success: true
         });
     } catch (e) {
-        console.error("Manual refresh failed: ", e);
+        logger.error("Manual refresh failed: ", e);
         sendResponse({
             success: false
         });

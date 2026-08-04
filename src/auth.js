@@ -1,7 +1,10 @@
 import { CLIENT_ID, CLIENT_SECRET } from "./config.js";
+import { Logger } from "./utils/logger.js";
 
 const TOKEN_URL = "https://id.twitch.tv/oauth2/token";
 const TOKEN_BUFFER = 60 * 1000; // refresh token 1 minute before expiry
+
+const logger = new Logger("Auth");
 
 // get auth token
 export async function getToken() {
@@ -30,7 +33,8 @@ export async function getToken() {
 
         return token
     } catch (error) {
-        console.error(error);
+        logger.error("Failed to get token:", error);
         throw error;
     }
 }
+
