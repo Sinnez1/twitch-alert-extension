@@ -28,6 +28,7 @@ async function checkStreams() {
     //if mismatch, rebuild the twitchUsers list and store it in local storage
     if (!loginsMatch) {
         twitchUsers = await getUserIds(channels);
+        logger.info("Rebuilding wanted user list");
         await setTwitchUsers(twitchUsers);
     }
 
@@ -54,6 +55,7 @@ async function checkStreams() {
         };
         
         if (notifiedStreamIds[userId] !== stream.id) {
+            logger.info(`Displaying new notification for ${stream.user_name}: ${stream.title}`);
             chrome.notifications.create(`live-${stream.user_login}`, {
                 type: "basic",
                 iconUrl: "../icons/TwPing_128.png",

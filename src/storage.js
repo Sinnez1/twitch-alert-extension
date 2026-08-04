@@ -1,3 +1,6 @@
+import { Logger } from "./utils/logger.js";
+const logger = new Logger("Storage");
+
 // get tracked channels synced across devices
 export async function getTrackedChannels() {
     const { channels = [] } = await chrome.storage.sync.get("channels");
@@ -12,6 +15,7 @@ export async function getTwitchUsers() {
 
 // sets twitch users in local storage
 export async function setTwitchUsers(twitchUsers) {
+    logger.info("Setting twitch users in local storage");
     await chrome.storage.local.set({ twitchUsers });
 }
 
@@ -21,7 +25,7 @@ export async function getNotifiedStreamIds() {
     return notifiedStreamIds;
 }
 
-// used for the popup.html
+// used for the popup.html, liveStreams is also saved in same loop for cheaper calls
 export async function setPopupNotifiedStream( {notifiedStreamIds, liveStreams} ) {
     await chrome.storage.local.set({ 
         notifiedStreamIds: notifiedStreamIds,
