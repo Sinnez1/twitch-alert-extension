@@ -1,10 +1,10 @@
-import { CLIENT_ID, CLIENT_SECRET } from "./config.js";
-import { getToken } from "./auth.js";
-import { requestTwitchApi, getUserIds } from "./twitch.js";
-import { getTrackedChannels, getTwitchUsers, setTwitchUsers, getNotifiedStreamIds, setPopupNotifiedStream } from "./storage.js";
-import { Logger } from "./utils/logger.js";
+import { CLIENT_ID, CLIENT_SECRET } from "../config.js";
+import { getToken } from "../auth.js";
+import { requestTwitchApi, getUserIds } from "../twitch.js";
+import { getTrackedChannels, getTwitchUsers, setTwitchUsers, getNotifiedStreamIds, setPopupNotifiedStream } from "../storage.js";
+import { parseStreamLoginFromNotificationId } from "./backgroundHelper.js";
+import { Logger } from "../utils/logger.js";
 
-const NOTIF_LIVE_LENGTH = 5; // "live-"
 const TWITCH_PAGE = "https://twitch.tv/";
 const logger = new Logger("Background");
 
@@ -58,7 +58,7 @@ async function checkStreams() {
             logger.info(`Displaying new notification for ${stream.user_name}: ${stream.title}`);
             chrome.notifications.create(`live-${stream.user_login}`, {
                 type: "basic",
-                iconUrl: "../icons/TwPing_128.png",
+                iconUrl: "../../icons/TwPing_128.png",
                 title: `${stream.user_name} is live!`,
                 message: stream.title
             });
@@ -70,7 +70,7 @@ async function checkStreams() {
 
 // opens the twitch page if we click on notification
 chrome.notifications.onClicked.addListener((notificationId) => {
-    const userLogin = notificationId.slice(NOTIF_LIVE_LENGTH); //extract streamers user login after "live-"
+    const userLogin = parseStreamLoginFromNotificationId(notificationId); //extract streamers user login after "live-"
     chrome.tabs.create( {
         url: `${TWITCH_PAGE}${userLogin}`
     });
