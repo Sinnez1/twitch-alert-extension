@@ -39,7 +39,7 @@ async function checkStreams() {
 
     const query = twitchUsers.map(user => `user_id=${user.id}`).join('&');
     const { data } = await requestTwitchApi(`streams?${query}`);
-    const { notifiedStreamIds = {} } = await getNotifiedStreamIds();
+    const notifiedStreamIds = await getNotifiedStreamIds();
 
     const currentStreamIds = {};
     const liveStreams = {}; // holds streams that are currently live
