@@ -11,13 +11,15 @@ import { parseStreamLoginFromNotificationId, normalizeLogins, areLoginsEqual } f
 import { Logger } from "../utils/logger.js";
 
 const TWITCH_PAGE = "https://twitch.tv/";
-const logger = new Logger("Background");
+const LOGGER = new Logger("Background");
+const ALARM_NAME = "checkLive";
+const CHECK_INTERVAL_MINUTES = 1;
 
 // query stream status by their unique ids for channels and store in local storage
 async function checkStreams() {
     const channels = await getTrackedChannels();
     if (channels.length === 0) {
-        logger.warn("No channels to track.");
+        LOGGER.warn("No channels to track.");
         return;
     }
 
@@ -26,13 +28,13 @@ async function checkStreams() {
 
     // only call Twitch API if tracked channel changes from what was previously asked
     if (!areLoginsEqual(channels, resolvedLogins)) {
-        logger.info("Tracked channels changed, rebuilding wanted user list");
+        LOGGER.info("Tracked channels changed, rebuilding wanted user list");
         twitchUsers = await getUserIds(channels); // calls Twitch /users API
         await setTwitchUsers(twitchUsers, normalizeLogins(channels));
     }
 
     if (twitchUsers.length === 0) {
-        logger.warn("No valid Twitch users resolved.");
+        LOGGER.warn("No valid Twitch users resolved.");
         return;
     }
 
@@ -54,7 +56,7 @@ async function checkStreams() {
         };
 
         if (notifiedStreamIds[userId] !== stream.id) {
-            logger.info(`Displaying new notification for ${stream.user_name}: ${stream.title}`);
+            LOGGER.info(`Displaying new notification for ${stream.user_name}: ${stream.title}`);
             chrome.notifications.create(`live-${stream.user_login}`, {
                 type: "basic",
                 iconUrl: chrome.runtime.getURL("icons/TwPing_128.png"),
@@ -63,7 +65,7 @@ async function checkStreams() {
             });
         }
     }
-    logger.info("Current stream Ids: ", currentStreamIds);
+    LOGGER.info("Current stream Ids: ", currentStreamIds);
     await setPopupNotifiedStream({ notifiedStreamIds: currentStreamIds, liveStreams });
 }
 
@@ -76,21 +78,25 @@ chrome.notifications.onClicked.addListener((notificationId) => {
     chrome.notifications.clear(notificationId);
 });
 
-chrome.runtime.onInstalled.addListener(async () => {
+// create alarm first before checking streams
+async function setup() {
+    await chrome.alarms.create(ALARM_NAME, { periodInMinutes: CHECK_INTERVAL_MINUTES });
     try {
         await checkStreams();
-        chrome.alarms.create("checkLive", { periodInMinutes: 1 });
     } catch (error) {
-        logger.error("Setup failure: ", error);
+        LOGGER.error("Setup failure: ", error);
     }
-});
+}
+
+chrome.runtime.onInstalled.addListener(setup); // extension install, update, reload
+chrome.runtime.onStartup.addListener(setup); // browser start
 
 chrome.alarms.onAlarm.addListener(async (alarm) => {
-    if (alarm.name !== "checkLive") return;
+    if (alarm.name !== ALARM_NAME) return;
     try {
         await checkStreams();
     } catch (error) {
-        logger.error("Error checking streams:", error);
+        LOGGER.error("Error checking streams:", error);
     }
 });
 
@@ -108,7 +114,7 @@ async function handleManualRefresh(sendResponse) {
             success: true,
         });
     } catch (e) {
-        logger.error("Manual refresh failed: ", e);
+        LOGGER.error("Manual refresh failed: ", e);
         sendResponse({
             success: false,
         });
