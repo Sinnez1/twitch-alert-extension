@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import {parseStreamLoginFromNotificationId} from "../../src/background/backgroundHelper.js";
 
 describe("parseStreamLoginFromNotificationId", () => {
-    test("strips -live prefix from notification id", () => {
+    test("strips live- prefix from notification id", () => {
         expect(parseStreamLoginFromNotificationId("live-someuser")).toBe("someuser");
         expect(parseStreamLoginFromNotificationId("live-anotheruser")).toBe("anotheruser");
 
