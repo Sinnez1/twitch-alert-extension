@@ -38,7 +38,7 @@ body {
     gap: 2px;
 }
 
-#viewer-icon {
+.viewer-icon {
     width: 13px;          
     height: 13px;
 }

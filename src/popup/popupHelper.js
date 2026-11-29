@@ -1,4 +1,5 @@
 const LIVE_STREAM_LINK = "https://twitch.tv/";
+const VIEWER_ICON_SRC = "icons/person-icon.svg";
 
 export function sortByLiveStatus(twitchUsers, liveStreams) {
     return [...twitchUsers].sort((a, b) => {
@@ -8,41 +9,50 @@ export function sortByLiveStatus(twitchUsers, liveStreams) {
     });
 }
 
+function createViewCount(viewerCount) {
+    const span = document.createElement("span");
+    span.className = "viewers";
+
+    const icon = document.createElement("img");
+    icon.src = VIEWER_ICON_SRC;
+    icon.alt = "👤";
+    icon.className = "viewer-icon";
+
+    span.append(icon, ` ${viewerCount}`);
+    return span;
+}
+
 export function renderChannelRow(user, stream) {
     const channelDiv = document.createElement("div");
     channelDiv.className = "channel";
 
-    let nameSpan = document.createElement("a");
-    nameSpan.href = `${LIVE_STREAM_LINK}${user.login}`;
-    nameSpan.target = "_blank";
-    nameSpan.style.cursor = "pointer";
-    nameSpan.style = "text-decoration:none";
-    nameSpan.rel = "noopener noreferrer"; //prevents url hijacking and omits tracking headers
+    const nameLink = document.createElement("a");
+    nameLink.href = `${LIVE_STREAM_LINK}${user.login}`;
+    nameLink.target = "_blank";
+    nameLink.style.textDecoration = "none";
+    nameLink.rel = "noopener noreferrer"; //prevents url hijacking and omits tracking headers
     if (stream) {   
-        nameSpan.className = "live";
-        nameSpan.textContent = `● ${user.displayName}`;
+        nameLink.className = "live";
+        nameLink.textContent = `● ${user.displayName}`;
 
         const titleDiv = document.createElement("div");
 
         const statsDiv = document.createElement("div");
-        statsDiv.className = "stats"
         const gameSpan = document.createElement("span")
-        const viewersSpan = document.createElement("span")
+        const viewersSpan = createViewCount(stream.viewerCount);
 
-
+        statsDiv.className = "stats"
         titleDiv.className = "title";
         titleDiv.textContent = stream.title;
         gameSpan.className = "gameTitle"
         gameSpan.textContent = stream.gameName;
-        viewersSpan.className = "viewers"
-        viewersSpan.innerHTML = `<img src="icons/person-icon.svg" alt="👤" id="viewer-icon"> ${stream.viewerCount}`;
 
         statsDiv.append(gameSpan, viewersSpan);
-        channelDiv.append(nameSpan, titleDiv, statsDiv);
+        channelDiv.append(nameLink, titleDiv, statsDiv);
     } else {
-        nameSpan.className = "offline";
-        nameSpan.textContent = `○ ${user.displayName}`;
-        channelDiv.appendChild(nameSpan);
+        nameLink.className = "offline";
+        nameLink.textContent = `○ ${user.displayName}`;
+        channelDiv.appendChild(nameLink);
     }
     return channelDiv;
 }

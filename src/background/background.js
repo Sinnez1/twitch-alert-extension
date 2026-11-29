@@ -1,5 +1,3 @@
-import { CLIENT_ID, CLIENT_SECRET } from "../config.js";
-import { getToken } from "../auth.js";
 import { requestTwitchApi, getUserIds } from "../twitch.js";
 import { getTrackedChannels, getTwitchUsers, setTwitchUsers, getNotifiedStreamIds, setPopupNotifiedStream } from "../storage.js";
 import { parseStreamLoginFromNotificationId } from "./backgroundHelper.js";
@@ -58,7 +56,7 @@ async function checkStreams() {
             logger.info(`Displaying new notification for ${stream.user_name}: ${stream.title}`);
             chrome.notifications.create(`live-${stream.user_login}`, {
                 type: "basic",
-                iconUrl: "../../icons/TwPing_128.png",
+                iconUrl: chrome.runtime.getURL("icons/TwPing_128.png"),
                 title: `${stream.user_name} is live!`,
                 message: stream.title
             });

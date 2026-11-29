@@ -1,13 +1,12 @@
+
+const TIMEOUT = 100; // 100ms for link
+const INDENTATION_SPACE = 4; // 4 spaces for json indentation
+
 const channelListElements = document.getElementById("channelList");
 const statusElements = document.getElementById("status");
 
 function showStatus(msg) {
     statusElements.textContent = msg;
-    /*
-    setTimeout(() => {
-        statusElements.textContent = "", 2000;
-    });
-    */
 }
 
 async function saveChannels(channels) {
@@ -76,7 +75,7 @@ document.getElementById("bulkAddBtn").addEventListener("click", async () => {
 });
 
 function exportToJsonFile(jsonData) {
-    const jsonString = JSON.stringify(jsonData, null, 4);
+    const jsonString = JSON.stringify(jsonData, null, INDENTATION_SPACE);
     const blob = new Blob([jsonString], { 
         type: "application/json" 
     });
@@ -85,9 +84,8 @@ function exportToJsonFile(jsonData) {
     link.href = url;
     link.download = "wanted-channels.json";
     link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 100); // ensure the URL is revoked after the download has started
-    URL.revokeObjectURL(url); // clean up memory
-};
+    setTimeout(() => URL.revokeObjectURL(url), TIMEOUT); // ensure the URL is revoked after the download has started
+}
 
 // export button to get current channel list as json
 document.getElementById("exportBtn").addEventListener("click", async () => {
