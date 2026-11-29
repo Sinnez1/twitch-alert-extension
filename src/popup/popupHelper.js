@@ -31,20 +31,20 @@ export function renderChannelRow(user, stream) {
     nameLink.target = "_blank";
     nameLink.style.textDecoration = "none";
     nameLink.rel = "noopener noreferrer"; //prevents url hijacking and omits tracking headers
-    if (stream) {   
+    if (stream) {
         nameLink.className = "live";
         nameLink.textContent = `● ${user.displayName}`;
 
         const titleDiv = document.createElement("div");
 
         const statsDiv = document.createElement("div");
-        const gameSpan = document.createElement("span")
+        const gameSpan = document.createElement("span");
         const viewersSpan = createViewCount(stream.viewerCount);
 
-        statsDiv.className = "stats"
+        statsDiv.className = "stats";
         titleDiv.className = "title";
         titleDiv.textContent = stream.title;
-        gameSpan.className = "gameTitle"
+        gameSpan.className = "gameTitle";
         gameSpan.textContent = stream.gameName;
 
         statsDiv.append(gameSpan, viewersSpan);

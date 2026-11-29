@@ -32,11 +32,11 @@ export async function getResolvedLogins() {
 }
 
 // used for the popup.html, liveStreams is also saved in same loop for cheaper calls
-export async function setPopupNotifiedStream( {notifiedStreamIds, liveStreams} ) {
-    await chrome.storage.local.set({ 
+export async function setPopupNotifiedStream({ notifiedStreamIds, liveStreams }) {
+    await chrome.storage.local.set({
         notifiedStreamIds: notifiedStreamIds,
         liveStreams: liveStreams,
-        lastChecked: Date.now() // to store the last time streams were checked, meant to show in popup
+        lastChecked: Date.now(), // to store the last time streams were checked, meant to show in popup
     });
 }
 
@@ -51,4 +51,3 @@ export async function getLastChecked() {
     const { lastChecked } = await chrome.storage.local.get("lastChecked");
     return lastChecked;
 }
-

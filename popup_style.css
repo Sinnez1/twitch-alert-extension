@@ -21,7 +21,7 @@ body {
 .stats {
     display: flex;
     justify-content: space-between;
-    align-items: center; 
+    align-items: center;
 }
 
 .gameTitle {
@@ -39,14 +39,14 @@ body {
 }
 
 .viewer-icon {
-    width: 13px;          
+    width: 13px;
     height: 13px;
 }
 
 .footer {
     display: flex;
     justify-content: space-between;
-    align-items: center;   
+    align-items: center;
 }
 
 .channel {
@@ -63,7 +63,6 @@ body {
 .offline {
     color: #7a7979;
 }
-
 
 .title {
     font-size: 12px;

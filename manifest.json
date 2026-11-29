@@ -3,12 +3,12 @@
     "name": "Twitch Live Pinger",
     "version": "1.0",
     "permissions": ["alarms", "notifications", "storage"],
-    "host_permissions": [ "https://api.twitch.tv/*", "https://id.twitch.tv/*" ],
+    "host_permissions": ["https://api.twitch.tv/*", "https://id.twitch.tv/*"],
     "background": {
         "service_worker": "src/background/background.js",
         "type": "module"
     },
-    
+
     "action": {
         "default_popup": "popup.html",
         "default_icon": {

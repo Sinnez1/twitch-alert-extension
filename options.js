@@ -15,15 +15,17 @@ function showStatus(msg) {
 }
 
 async function saveChannels(channels) {
-    const channelSet = new Set(channels.map(channel => channel.trim().toLowerCase()).filter(channel => channel.length > 0));
+    const channelSet = new Set(
+        channels.map((channel) => channel.trim().toLowerCase()).filter((channel) => channel.length > 0)
+    );
     const sortedChannels = [...channelSet].sort();
-    await chrome.storage.sync.set({ channels: sortedChannels});
+    await chrome.storage.sync.set({ channels: sortedChannels });
     return sortedChannels;
 }
 
 async function getChannels() {
     const { channels = [] } = await chrome.storage.sync.get("channels");
-    return channels
+    return channels;
 }
 
 // gets current channel list from storage and adds new channels to it
@@ -37,13 +39,13 @@ async function updateChannelList(newChannels) {
 async function renderChannelList() {
     const channels = await getChannels();
     channelListElements.innerHTML = "";
-    channels.forEach(channel => {
+    channels.forEach((channel) => {
         const li = document.createElement("li");
         li.textContent = channel;
         const removeButton = document.createElement("button");
         removeButton.textContent = "X";
         removeButton.addEventListener("click", async () => {
-            const updatedChannels = channels.filter(c => c !== channel);
+            const updatedChannels = channels.filter((c) => c !== channel);
             await saveChannels(updatedChannels);
             renderChannelList();
         });
@@ -57,9 +59,9 @@ document.getElementById("addBtn").addEventListener("click", async () => {
     const input = document.getElementById("channelInput");
     const name = input.value.trim();
     if (!name) {
-        return
+        return;
     }
-    await updateChannelList(name)
+    await updateChannelList(name);
     input.value = "";
     renderChannelList();
     showStatus(`Added channel: ${name}`);
@@ -69,11 +71,14 @@ document.getElementById("addBtn").addEventListener("click", async () => {
 document.getElementById("bulkAddBtn").addEventListener("click", async () => {
     const input = document.getElementById("bulkChannelInput");
     const rawInput = input.value;
-    const names = rawInput.split(/[,\n]+/).map(name => name.trim()).filter(name => name.length > 0);
+    const names = rawInput
+        .split(/[,\n]+/)
+        .map((name) => name.trim())
+        .filter((name) => name.length > 0);
     if (names.length === 0) {
-        return
+        return;
     }
-    await updateChannelList([...names])
+    await updateChannelList([...names]);
     input.value = "";
     renderChannelList();
     showStatus(`Added channels: ${names.join(", ")}`);
@@ -81,8 +86,8 @@ document.getElementById("bulkAddBtn").addEventListener("click", async () => {
 
 function exportToJsonFile(jsonData) {
     const jsonString = JSON.stringify(jsonData, null, INDENTATION_SPACE);
-    const blob = new Blob([jsonString], { 
-        type: "application/json" 
+    const blob = new Blob([jsonString], {
+        type: "application/json",
     });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -99,28 +104,28 @@ document.getElementById("exportBtn").addEventListener("click", async () => {
 });
 
 // import button to load a json file and add channels to the list
-document.getElementById('importBtn').addEventListener('click', () => {
-  document.getElementById('importFile').click();
+document.getElementById("importBtn").addEventListener("click", () => {
+    document.getElementById("importFile").click();
 });
 
-document.getElementById('importFile').addEventListener('change', async (e) => {
-  const file = e.target.files[0];
-  if (!file) {
-    return;
-  }
-  try {
-    const text = await file.text();
-    const importedJSON = JSON.parse(text);
-    if (!Array.isArray(importedJSON)) {
-        throw new Error('JSON should be an array of channel names.');
+document.getElementById("importFile").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) {
+        return;
     }
-    await updateChannelList(importedJSON);
-    renderChannelList();
-    showStatus(`Imported ${importedJSON.length} channel(s).`);
-  } catch (err) {
-    showStatus('Import failed: invalid file.');
-  }
-  e.target.value = '';
+    try {
+        const text = await file.text();
+        const importedJSON = JSON.parse(text);
+        if (!Array.isArray(importedJSON)) {
+            throw new Error("JSON should be an array of channel names.");
+        }
+        await updateChannelList(importedJSON);
+        renderChannelList();
+        showStatus(`Imported ${importedJSON.length} channel(s).`);
+    } catch (err) {
+        showStatus("Import failed: invalid file.");
+    }
+    e.target.value = "";
 });
 
 // populates the list upon opening page

@@ -15,15 +15,15 @@ export class Logger {
 
     info(...args) {
         if (!Logger.DEBUG) return;
-        console.log(this.format('INFO'), ...args);
+        console.log(this.format("INFO"), ...args);
     }
 
     warn(...args) {
         if (!Logger.DEBUG) return;
-        console.warn(this.format('WARN'), ...args);
+        console.warn(this.format("WARN"), ...args);
     }
 
     error(...args) {
-        console.error(this.format('ERROR'), ...args);
+        console.error(this.format("ERROR"), ...args);
     }
 }

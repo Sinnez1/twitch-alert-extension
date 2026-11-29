@@ -1,11 +1,17 @@
 import { requestTwitchApi, getUserIds } from "../twitch.js";
-import { getTrackedChannels, getTwitchUsers, setTwitchUsers, getResolvedLogins, getNotifiedStreamIds, setPopupNotifiedStream } from "../storage.js";
+import {
+    getTrackedChannels,
+    getTwitchUsers,
+    setTwitchUsers,
+    getResolvedLogins,
+    getNotifiedStreamIds,
+    setPopupNotifiedStream,
+} from "../storage.js";
 import { parseStreamLoginFromNotificationId, normalizeLogins, areLoginsEqual } from "./backgroundHelper.js";
 import { Logger } from "../utils/logger.js";
 
 const TWITCH_PAGE = "https://twitch.tv/";
 const logger = new Logger("Background");
-
 
 // query stream status by their unique ids for channels and store in local storage
 async function checkStreams() {
@@ -30,7 +36,7 @@ async function checkStreams() {
         return;
     }
 
-    const query = twitchUsers.map(user => `user_id=${user.id}`).join('&');
+    const query = twitchUsers.map((user) => `user_id=${user.id}`).join("&");
     const { data } = await requestTwitchApi(`streams?${query}`);
     const notifiedStreamIds = await getNotifiedStreamIds();
 
@@ -44,16 +50,16 @@ async function checkStreams() {
             title: stream.title,
             gameName: stream.game_name,
             viewerCount: stream.viewer_count,
-            startedAt: stream.started_at
+            startedAt: stream.started_at,
         };
-        
+
         if (notifiedStreamIds[userId] !== stream.id) {
             logger.info(`Displaying new notification for ${stream.user_name}: ${stream.title}`);
             chrome.notifications.create(`live-${stream.user_login}`, {
                 type: "basic",
                 iconUrl: chrome.runtime.getURL("icons/TwPing_128.png"),
                 title: `${stream.user_name} is live!`,
-                message: stream.title
+                message: stream.title,
             });
         }
     }
@@ -64,8 +70,8 @@ async function checkStreams() {
 // opens the twitch page if we click on notification
 chrome.notifications.onClicked.addListener((notificationId) => {
     const userLogin = parseStreamLoginFromNotificationId(notificationId); //extract streamers user login after "live-"
-    chrome.tabs.create( {
-        url: `${TWITCH_PAGE}${userLogin}`
+    chrome.tabs.create({
+        url: `${TWITCH_PAGE}${userLogin}`,
     });
     chrome.notifications.clear(notificationId);
 });
@@ -75,7 +81,7 @@ chrome.runtime.onInstalled.addListener(async () => {
         await checkStreams();
         chrome.alarms.create("checkLive", { periodInMinutes: 1 });
     } catch (error) {
-        logger.error("Setup failure: ", error)
+        logger.error("Setup failure: ", error);
     }
 });
 
@@ -91,7 +97,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.type === "MANUAL_REFRESH") {
         handleManualRefresh(sendResponse);
-        return true
+        return true;
     }
 });
 
@@ -99,13 +105,12 @@ async function handleManualRefresh(sendResponse) {
     try {
         await checkStreams();
         sendResponse({
-            success: true
+            success: true,
         });
     } catch (e) {
         logger.error("Manual refresh failed: ", e);
         sendResponse({
-            success: false
+            success: false,
         });
     }
-
 }

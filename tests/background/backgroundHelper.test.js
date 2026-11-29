@@ -1,5 +1,9 @@
-import { describe, expect, test } from 'vitest'
-import { parseStreamLoginFromNotificationId, normalizeLogins, areLoginsEqual } from "../../src/background/backgroundHelper.js";
+import { describe, expect, test } from "vitest";
+import {
+    parseStreamLoginFromNotificationId,
+    normalizeLogins,
+    areLoginsEqual,
+} from "../../src/background/backgroundHelper.js";
 
 describe("parseStreamLoginFromNotificationId", () => {
     test("strips live- prefix from notification id", () => {
@@ -12,7 +16,7 @@ describe("parseStreamLoginFromNotificationId", () => {
     test("handles empty login after prefix", () => {
         expect(parseStreamLoginFromNotificationId("live-")).toBe("");
     });
-})
+});
 
 describe("normalizeLogins", () => {
     test("turns to lowercase, removes duplicates, and sorts", () => {
