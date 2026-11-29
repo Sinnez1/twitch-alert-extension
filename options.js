@@ -1,4 +1,3 @@
-
 const EXPORT_LINK_TIMEOUT = 100; // 100ms for link
 const INDENTATION_SPACE = 4; // 4 spaces for json indentation
 const STATUS_MSG_TIMEOUT = 3000; // 3 seconds for status message
