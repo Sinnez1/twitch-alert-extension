@@ -123,6 +123,7 @@ document.getElementById("importFile").addEventListener("change", async (e) => {
         renderChannelList();
         showStatus(`Imported ${importedJSON.length} channel(s).`);
     } catch (err) {
+        console.error("Import failed:", err);
         showStatus("Import failed: invalid file.");
     }
     e.target.value = "";
