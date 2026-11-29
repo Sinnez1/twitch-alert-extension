@@ -90,7 +90,7 @@ function exportToJsonFile(jsonData) {
     link.href = url;
     link.download = "wanted-channels.json";
     link.click();
-    setTimeout(() => URL.revokeObjectURL(url), TIMEOUT); // ensure the URL is revoked after the download has started
+    setTimeout(() => URL.revokeObjectURL(url), EXPORT_LINK_TIMEOUT); // ensure the URL is revoked after the download has started
 }
 
 // export button to get current channel list as json
