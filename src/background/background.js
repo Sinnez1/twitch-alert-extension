@@ -15,7 +15,7 @@ async function checkStreams() {
         return;
     }
 
-    let twitchUsers = await getTwitchUsers(); 
+    let twitchUsers = await getTwitchUsers();
     const resolvedLogins = await getResolvedLogins(); // gets the resolved logins from local storage
 
     // only call Twitch API if tracked channel changes from what was previously asked
