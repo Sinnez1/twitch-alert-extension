@@ -13,16 +13,22 @@ export async function getTwitchUsers() {
     return twitchUsers;
 }
 
-// sets twitch users in local storage
-export async function setTwitchUsers(twitchUsers) {
+// sets twitch users in local storage and resolved list
+export async function setTwitchUsers(twitchUsers, resolvedLogins) {
     logger.info("Setting twitch users in local storage");
-    await chrome.storage.local.set({ twitchUsers });
+    await chrome.storage.local.set({ twitchUsers, resolvedLogins });
 }
 
 // return live streams that have already been notified to user
 export async function getNotifiedStreamIds() {
     const { notifiedStreamIds = {} } = await chrome.storage.local.get("notifiedStreamIds");
     return notifiedStreamIds;
+}
+
+// return the resolved logins
+export async function getResolvedLogins() {
+    const { resolvedLogins = [] } = await chrome.storage.local.get("resolvedLogins");
+    return resolvedLogins;
 }
 
 // used for the popup.html, liveStreams is also saved in same loop for cheaper calls

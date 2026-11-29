@@ -1,6 +1,6 @@
 import { requestTwitchApi, getUserIds } from "../twitch.js";
-import { getTrackedChannels, getTwitchUsers, setTwitchUsers, getNotifiedStreamIds, setPopupNotifiedStream } from "../storage.js";
-import { parseStreamLoginFromNotificationId } from "./backgroundHelper.js";
+import { getTrackedChannels, getTwitchUsers, setTwitchUsers, getResolvedLogins, getNotifiedStreamIds, setPopupNotifiedStream } from "../storage.js";
+import { parseStreamLoginFromNotificationId, normalizeLogins, areLoginsEqual } from "./backgroundHelper.js";
 import { Logger } from "../utils/logger.js";
 
 const TWITCH_PAGE = "https://twitch.tv/";
@@ -15,19 +15,14 @@ async function checkStreams() {
         return;
     }
 
-    let twitchUsers = await getTwitchUsers();
+    let twitchUsers = await getTwitchUsers(); 
+    const resolvedLogins = await getResolvedLogins(); // gets the resolved logins from local storage
 
-    // rebuild id list if tracked channels have changed compared to local storage
-    const cachedLogins = new Set(twitchUsers.map(user => user.login));
-    const wantedLogins = new Set(channels.map(channel => channel.toLowerCase()));
-    const loginsMatch = cachedLogins.size === wantedLogins.size 
-                        && [...wantedLogins].every(login => cachedLogins.has(login));
-
-    //if mismatch, rebuild the twitchUsers list and store it in local storage
-    if (!loginsMatch) {
-        twitchUsers = await getUserIds(channels);
-        logger.info("Rebuilding wanted user list");
-        await setTwitchUsers(twitchUsers);
+    // only call Twitch API if tracked channel changes from what was previously asked
+    if (!areLoginsEqual(channels, resolvedLogins)) {
+        logger.info("Tracked channels changed, rebuilding wanted user list");
+        twitchUsers = await getUserIds(channels); // calls Twitch /users API
+        await setTwitchUsers(twitchUsers, normalizeLogins(channels));
     }
 
     if (twitchUsers.length === 0) {
