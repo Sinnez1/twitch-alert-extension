@@ -23,7 +23,7 @@ async function renderPopup() {
         channelListElements.append(renderChannelRow(user, stream));
     }
     const lastCheckedElement = document.getElementById("lastChecked");
-    lastCheckedElement.textContent = `Last checked: ${new Date(lastChecked).toLocaleTimeString()}`;
+    lastCheckedElement.textContent = lastChecked ? `Last checked: ${new Date(lastChecked).toLocaleTimeString()}` : "Last checked: never";
 }
 
 const btn = document.getElementById("refreshBtn");
