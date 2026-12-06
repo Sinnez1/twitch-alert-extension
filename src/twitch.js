@@ -1,5 +1,5 @@
 import { CLIENT_ID } from "./config.js";
-import { getToken } from "./auth.js";
+import { getToken } from "./auth/auth.js";
 import { Logger } from "./utils/logger.js";
 import { splitIntoChunks } from "./utils/array.js";
 
