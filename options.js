@@ -4,7 +4,30 @@ const STATUS_MSG_TIMEOUT = 3000; // 3 seconds for status message
 
 const channelListElements = document.getElementById("channelList");
 const statusElements = document.getElementById("status");
+const CHANNEL_NAME_PATTERN = /^[a-z0-9_]{1,25}$/; // Twitch login rules
 let statusTimer;
+
+// splits raw input into valid names and rejected entries
+function partitionChannels(rawChannels) {
+    const valid = [];
+    const rejected = [];
+    for (const raw of rawChannels) {
+        if (typeof raw !== "string") {
+            rejected.push(JSON.stringify(raw)); // prevents type error with trim()
+            continue;
+        }
+        const name = raw.trim().toLowerCase();
+        if (name.length === 0) {
+            continue;
+        }
+        if (CHANNEL_NAME_PATTERN.test(name)) {
+            valid.push(name);
+        } else {
+            rejected.push(raw.trim());
+        }
+    }
+    return { valid, rejected };
+}
 
 function showStatus(msg) {
     statusElements.textContent = msg;
@@ -14,13 +37,15 @@ function showStatus(msg) {
     }, STATUS_MSG_TIMEOUT);
 }
 
+function describeRejected(rejected) {
+    return rejected.length > 0 ? ` Skipped invalid: ${rejected.join(", ")}` : "";
+}
+
 async function saveChannels(channels) {
-    const channelSet = new Set(
-        channels.map((channel) => channel.trim().toLowerCase()).filter((channel) => channel.length > 0)
-    );
-    const sortedChannels = [...channelSet].sort();
+    const { valid, rejected } = partitionChannels(channels);
+    const sortedChannels = [...new Set(valid)].sort();
     await chrome.storage.sync.set({ channels: sortedChannels });
-    return sortedChannels;
+    return { channels: sortedChannels, rejected };
 }
 
 async function getChannels() {
@@ -61,7 +86,11 @@ document.getElementById("addBtn").addEventListener("click", async () => {
     if (!name) {
         return;
     }
-    await updateChannelList(name);
+    const { rejected } = await updateChannelList(name);
+    if (rejected.length > 0) {
+        showStatus(`Invalid channel name: ${name}`);
+        return;
+    }
     input.value = "";
     renderChannelList();
     showStatus(`Added channel: ${name}`);
@@ -78,10 +107,11 @@ document.getElementById("bulkAddBtn").addEventListener("click", async () => {
     if (names.length === 0) {
         return;
     }
-    await updateChannelList([...names]);
-    input.value = "";
+    const { rejected } = await updateChannelList([...names]);
+    input.value = rejected.join(", ");
     renderChannelList();
-    showStatus(`Added channels: ${names.join(", ")}`);
+    const addedCount = names.length - rejected.length;
+    showStatus(`Added ${addedCount} channel(s).${describeRejected(rejected)}`);
 });
 
 function exportToJsonFile(jsonData) {
@@ -119,9 +149,10 @@ document.getElementById("importFile").addEventListener("change", async (e) => {
         if (!Array.isArray(importedJSON)) {
             throw new Error("JSON should be an array of channel names.");
         }
-        await updateChannelList(importedJSON);
+        const { rejected } = await updateChannelList(importedJSON);
         renderChannelList();
-        showStatus(`Imported ${importedJSON.length} channel(s).`);
+        const importedCount = importedJSON.length - rejected.length;
+        showStatus(`Imported ${importedCount} channel(s).${describeRejected(rejected)}`);
     } catch (err) {
         console.error("Import failed:", err);
         showStatus("Import failed: invalid file.");
