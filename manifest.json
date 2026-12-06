@@ -1,8 +1,10 @@
 {
     "manifest_version": 3,
     "name": "Twitch Live Pinger",
+    "description": "Get a notification when your favourite Twitch channels go live.",
     "version": "1.0",
-    "permissions": ["alarms", "notifications", "storage"],
+    "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAy7561SQYewWbDEyRFA8xteoRMk8wake2EyrCFQs0rYAvCOpJ/lg3M1uNejaS706PQkgOF1GYbLGZFZV6Pjio9eYoK1iBLkDqJ3lL050bWCnFGseKM8HmuV8+U4wlc0HhB6u/B6PCJT/Yy0D1KfRS3eevr8KqaULf5ImA7u94EFZseMStWr+LLLb9Ntu3vKfNGY5i0ghzV/G+U2rceONPHK5f0AZvF4mrBvJ6AKgBCeE5YZg71Rx9zHhEwkhyZQGM8T1ao+07vx9vDiUlOTxPzM4WWoMbrddP+ppEW6bLdL8jm+Zs/fFRddKT0wp5E+n3BJn9iPanHtHzW6A5JlQMhwIDAQAB",
+    "permissions": ["alarms", "identity", "notifications", "storage"],
     "host_permissions": ["https://api.twitch.tv/*", "https://id.twitch.tv/*"],
     "background": {
         "service_worker": "src/background/background.js",
