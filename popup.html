@@ -6,11 +6,20 @@
         <link rel="stylesheet" href="popup_style.css" />
     </head>
     <body>
-        <div id="channelList"></div>
-        <div class="footer">
-            <div id="lastChecked"></div>
-            <button id="optionsBtn">Options</button>
-            <button id="refreshBtn">Refresh</button>
+        <div id="loginView" hidden>
+            <p>Log in with Twitch to see when your channels go live.</p>
+            <button id="loginBtn">Log in with Twitch</button>
+        </div>
+        <div id="mainView" hidden>
+            <div id="channelList"></div>
+            <div class="footer">
+                <div id="lastChecked"></div>
+                <div class="footer-actions">
+                    <button id="logoutBtn" class="link-button">Log out</button>
+                    <button id="optionsBtn" class="btn">Options</button>
+                    <button id="refreshBtn" class="btn btn-primary">Refresh</button>
+                </div>
+            </div>
         </div>
         <script type="module" src="src/popup/popup.js"></script>
     </body>

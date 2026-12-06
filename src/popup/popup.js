@@ -1,4 +1,4 @@
-import { getTwitchUsers, getLiveStreams, getLastChecked } from "../storage.js";
+import { getTwitchUsers, getLiveStreams, getLastChecked, getAuthState, AUTH_STATE } from "../storage.js";
 import { renderChannelRow, sortByLiveStatus, showRefreshFailed } from "./popupHelper.js";
 
 // loads the popup based on desired channels in options
@@ -28,6 +28,39 @@ async function renderPopup() {
         : "Last checked: never";
 }
 
+const loginView = document.getElementById("loginView");
+const mainView = document.getElementById("mainView");
+
+//shows login button or channel list depending on auth state
+async function init() {
+    const loggedIn = (await getAuthState()) === AUTH_STATE.LOGGED_IN;
+    loginView.hidden = loggedIn;
+    mainView.hidden = !loggedIn;
+    if (loggedIn) {
+        await renderPopup();
+    }
+}
+
+const loginBtn = document.getElementById("loginBtn");
+loginBtn.addEventListener("click", async () => {
+    loginBtn.disabled = true;
+    loginBtn.textContent = "Opening Twitch...";
+    //popup closes when Twitch window opens; background finishes login
+    const response = await chrome.runtime.sendMessage({ type: "LOGIN" }).catch(() => null);
+    if (response?.success) {
+        await init();
+    } else {
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Login failed, try again";
+    }
+});
+
+const logoutBtn = document.getElementById("logoutBtn");
+logoutBtn.addEventListener("click", async () => {
+    await chrome.runtime.sendMessage({ type: "LOGOUT" });
+    await init();
+});
+
 const btn = document.getElementById("refreshBtn");
 // refresh button for popup list
 btn.addEventListener("click", async () => {
@@ -39,7 +72,7 @@ btn.addEventListener("click", async () => {
             type: "MANUAL_REFRESH",
         });
         if (response && response.success) {
-            await renderPopup();
+            await init();
             btn.textContent = "Refresh";
         } else {
             showRefreshFailed(btn);
@@ -57,4 +90,4 @@ optionsBtn.addEventListener("click", () => {
     chrome.runtime.openOptionsPage();
 });
 
-renderPopup();
+init();
