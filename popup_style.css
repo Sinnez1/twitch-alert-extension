@@ -1,78 +1,225 @@
-body {
-    width: 300px;
-    font-family: system-ui, sans-serif;
-    padding: 8px;
-    margin: 0;
+:root {
+    --bg: #ffffff;
+    --bg-hover: #f4f4f6;
+    --text: #18181b;
+    --text-muted: #6b6b76;
+    --border: #e6e6ea;
+    --accent: #9146ff;
+    --accent-hover: #772ce8;
+    --live: #e91916;
+    --btn-bg: #efeff1;
+    --btn-bg-hover: #e3e3e7;
+    color-scheme: light dark;
 }
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #18181b;
+        --bg-hover: #26262c;
+        --text: #efeff1;
+        --text-muted: #a0a0ab;
+        --border: #2f2f35;
+        --accent: #a970ff;
+        --accent-hover: #bf94ff;
+        --live: #ff4a47;
+        --btn-bg: #2f2f35;
+        --btn-bg-hover: #3a3a42;
+    }
+
+    .viewer-icon {
+        filter: invert(1);
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    width: 320px;
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg);
+}
+
+/* channel list */
 
 #channelList {
-    padding: 2px 6px 6px;
+    max-height: 420px;
+    overflow-y: auto;
 }
 
-#refreshBtn {
-    font-size: 12px;
-    margin-right: 6px;
+#channelList:not(:has(.channel)) {
+    padding: 24px 16px;
+    text-align: center;
+    color: var(--text-muted);
 }
 
-#optionsBtn {
+.channel {
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.channel:hover {
+    background: var(--bg-hover);
+}
+
+.channel a {
+    display: block;
+}
+
+.live {
+    color: var(--live);
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.offline {
+    color: var(--text-muted);
+}
+
+.title {
+    margin: 2px 0 0 14px;
     font-size: 12px;
+    color: var(--text);
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
 .stats {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
+    margin: 4px 0 0 14px;
 }
 
 .gameTitle {
     font-size: 11px;
-    margin-left: 12px;
-    font-weight: bold;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .viewers {
-    font-size: 12px;
-    margin-right: 12px;
     display: inline-flex;
     align-items: center;
-    gap: 2px;
+    gap: 3px;
+    flex-shrink: 0;
+    font-size: 11px;
+    color: var(--text-muted);
 }
 
 .viewer-icon {
-    width: 13px;
-    height: 13px;
+    width: 12px;
+    height: 12px;
+    opacity: 0.7;
 }
+
+/* footer */
 
 .footer {
     display: flex;
     justify-content: space-between;
     align-items: center;
-}
-
-.channel {
-    padding: 6px 0;
-    border-bottom: 1px solid #eee;
-}
-
-.live {
-    color: #a10303;
-    font-weight: bold;
-    font-size: 14px;
-}
-
-.offline {
-    color: #7a7979;
-}
-
-.title {
-    font-size: 12px;
-    margin-left: 12px;
-    color: black;
+    gap: 8px;
+    padding: 8px 14px;
+    border-top: 1px solid var(--border);
 }
 
 #lastChecked {
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn {
+    padding: 4px 10px;
+    border: none;
+    border-radius: 4px;
+    font: inherit;
     font-size: 12px;
-    color: black;
-    margin-top: 8px;
-    margin-left: 6px;
+    color: var(--text);
+    background: var(--btn-bg);
+    cursor: pointer;
+}
+
+.btn:hover {
+    background: var(--btn-bg-hover);
+}
+
+.btn-primary {
+    color: #ffffff;
+    background: var(--accent);
+}
+
+.btn-primary:hover {
+    background: var(--accent-hover);
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.link-button {
+    padding: 0 4px;
+    border: none;
+    background: none;
+    font: inherit;
+    font-size: 12px;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.link-button:hover {
+    color: var(--text);
+    text-decoration: underline;
+}
+
+/* login view */
+
+#loginView {
+    padding: 28px 20px;
+    text-align: center;
+}
+
+#loginView p {
+    margin: 0 0 16px;
+    color: var(--text-muted);
+    line-height: 1.4;
+}
+
+#loginBtn {
+    padding: 9px 18px;
+    border: none;
+    border-radius: 4px;
+    font: inherit;
+    font-weight: 600;
+    color: #ffffff;
+    background: var(--accent);
+    cursor: pointer;
+}
+
+#loginBtn:hover {
+    background: var(--accent-hover);
+}
+
+#loginBtn:disabled {
+    opacity: 0.6;
+    cursor: default;
 }
