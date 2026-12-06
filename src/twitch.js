@@ -1,5 +1,5 @@
 import { CLIENT_ID } from "./config.js";
-import { getToken } from "./auth/auth.js";
+import { getToken, clearToken } from "./auth/auth.js";
 import { Logger } from "./utils/logger.js";
 import { splitIntoChunks } from "./utils/array.js";
 
@@ -23,7 +23,7 @@ export async function requestTwitchApi(endpoint) {
 
     // try to get a new token if unauthorised
     if (response.status === 401) {
-        await chrome.storage.local.remove(["twitchToken", "tokenExpiry"]);
+        await clearToken();
         accessToken = await getToken();
         response = await twitchApiRequest(endpoint, accessToken);
     }
