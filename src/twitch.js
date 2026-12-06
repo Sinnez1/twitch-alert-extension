@@ -1,9 +1,11 @@
 import { CLIENT_ID } from "./config.js";
 import { getToken } from "./auth.js";
 import { Logger } from "./utils/logger.js";
+import { splitIntoChunks } from "./utils/array.js";
 
 const API_BASE = "https://api.twitch.tv/helix/";
 const logger = new Logger("Twitch");
+const MAX_IDS_PER_REQUEST = 100; // Twitch API limit for /users and /streams endpoints
 
 async function twitchApiRequest(endpoint, accessToken) {
     return fetch(`${API_BASE}${endpoint}`, {
@@ -44,12 +46,17 @@ export async function requestTwitchApi(endpoint) {
 
 // get unique user id for channels
 export async function getUserIds(channels) {
-    const query = channels.map((channel) => `login=${channel.toLowerCase()}`).join("&");
-    const { data } = await requestTwitchApi(`users?${query}`);
+    const logins = channels.map((channel) => channel.toLowerCase());
+    const responses = await Promise.all(
+        splitIntoChunks(logins, MAX_IDS_PER_REQUEST).map((chunk) =>
+            requestTwitchApi(`users?${chunk.map((login) => `login=${login}`).join("&")}`)
+        )
+    );
+    const data = responses.flatMap((response) => response.data);
     const found = new Set(data.map((user) => user.login.toLowerCase()));
-    for (const channel of channels) {
-        if (!found.has(channel.toLowerCase())) {
-            logger.warn(`Unknown Twitch user: ${channel}`); // tell user if channel is gone (renamed or deleted)
+    for (const login of logins) {
+        if (!found.has(login)) {
+            logger.warn(`Unknown Twitch user: ${login}`); // tell user if channel is gone (renamed or deleted)
         }
     }
     return data.map((user) => ({
@@ -57,4 +64,14 @@ export async function getUserIds(channels) {
         login: user.login.toLowerCase(),
         displayName: user.display_name,
     }));
+}
+
+// get live streams for a list of user ids (offline streams excluded)
+export async function getStreams(userIds) {
+    const responses = await Promise.all(
+        splitIntoChunks(userIds, MAX_IDS_PER_REQUEST).map((chunk) =>
+            requestTwitchApi(`streams?first=${MAX_IDS_PER_REQUEST}&${chunk.map((id) => `user_id=${id}`).join("&")}`)
+        )
+    );
+    return responses.flatMap((response) => response.data);
 }

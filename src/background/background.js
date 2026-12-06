@@ -1,4 +1,4 @@
-import { requestTwitchApi, getUserIds } from "../twitch.js";
+import { getUserIds, getStreams } from "../twitch.js";
 import {
     getTrackedChannels,
     getTwitchUsers,
@@ -11,7 +11,7 @@ import { parseStreamLoginFromNotificationId, normalizeLogins, areLoginsEqual } f
 import { Logger } from "../utils/logger.js";
 
 const TWITCH_PAGE = "https://twitch.tv/";
-const LOGGER = new Logger("Background");
+const logger = new Logger("Background");
 const ALARM_NAME = "checkLive";
 const CHECK_INTERVAL_MINUTES = 1;
 
@@ -19,7 +19,7 @@ const CHECK_INTERVAL_MINUTES = 1;
 async function checkStreams() {
     const channels = await getTrackedChannels();
     if (channels.length === 0) {
-        LOGGER.warn("No channels to track.");
+        logger.warn("No channels to track.");
         return;
     }
 
@@ -28,23 +28,22 @@ async function checkStreams() {
 
     // only call Twitch API if tracked channel changes from what was previously asked
     if (!areLoginsEqual(channels, resolvedLogins)) {
-        LOGGER.info("Tracked channels changed, rebuilding wanted user list");
+        logger.info("Tracked channels changed, rebuilding wanted user list");
         twitchUsers = await getUserIds(channels); // calls Twitch /users API
         await setTwitchUsers(twitchUsers, normalizeLogins(channels));
     }
 
     if (twitchUsers.length === 0) {
-        LOGGER.warn("No valid Twitch users resolved.");
+        logger.warn("No valid Twitch users resolved.");
         return;
     }
 
-    const query = twitchUsers.map((user) => `user_id=${user.id}`).join("&");
-    const { data } = await requestTwitchApi(`streams?${query}`);
+    const streams = await getStreams(twitchUsers.map((user) => user.id)); // calls Twitch /streams API
     const notifiedStreamIds = await getNotifiedStreamIds();
 
     const currentStreamIds = {};
     const liveStreams = {}; // holds streams that are currently live
-    for (const stream of data) {
+    for (const stream of streams) {
         const userId = stream.user_id;
         currentStreamIds[userId] = stream.id;
         liveStreams[userId] = {
@@ -56,7 +55,7 @@ async function checkStreams() {
         };
 
         if (notifiedStreamIds[userId] !== stream.id) {
-            LOGGER.info(`Displaying new notification for ${stream.user_name}: ${stream.title}`);
+            logger.info(`Displaying new notification for ${stream.user_name}: ${stream.title}`);
             chrome.notifications.create(`live-${stream.user_login}`, {
                 type: "basic",
                 iconUrl: chrome.runtime.getURL("icons/TwPing_128.png"),
@@ -65,7 +64,7 @@ async function checkStreams() {
             });
         }
     }
-    LOGGER.info("Current stream Ids: ", currentStreamIds);
+    logger.info("Current stream Ids: ", currentStreamIds);
     await setPopupNotifiedStream({ notifiedStreamIds: currentStreamIds, liveStreams });
 }
 
@@ -84,7 +83,7 @@ async function setup() {
     try {
         await checkStreams();
     } catch (error) {
-        LOGGER.error("Setup failure: ", error);
+        logger.error("Initial check failed: ", error);
     }
 }
 
@@ -96,7 +95,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     try {
         await checkStreams();
     } catch (error) {
-        LOGGER.error("Error checking streams:", error);
+        logger.error("Error checking streams:", error);
     }
 });
 
@@ -114,7 +113,7 @@ async function handleManualRefresh(sendResponse) {
             success: true,
         });
     } catch (e) {
-        LOGGER.error("Manual refresh failed: ", e);
+        logger.error("Manual refresh failed: ", e);
         sendResponse({
             success: false,
         });
