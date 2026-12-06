@@ -6,14 +6,21 @@ import {
     getResolvedLogins,
     getNotifiedStreamIds,
     setPopupNotifiedStream,
+    getAuthState,
+    setAuthState,
+    AUTH_STATE,
 } from "../storage.js";
 import { parseStreamLoginFromNotificationId, normalizeLogins, areLoginsEqual } from "./backgroundHelper.js";
+import { login, logout, NotLoggedInError } from "../auth/auth.js";
 import { Logger } from "../utils/logger.js";
 
 const TWITCH_PAGE = "https://twitch.tv/";
 const logger = new Logger("Background");
 const ALARM_NAME = "checkLive";
 const CHECK_INTERVAL_MINUTES = 1;
+
+const BADGE_COLOR = "#e91916";
+const LOGGED_OUT_BADGE = "!";
 
 // query stream status by their unique ids for channels and store in local storage
 async function checkStreams() {
@@ -77,11 +84,40 @@ chrome.notifications.onClicked.addListener((notificationId) => {
     chrome.notifications.clear(notificationId);
 });
 
+async function updateBadge(authState) {
+    const text = authState === AUTH_STATE.LOGGED_IN ? LOGGED_OUT_BADGE : "";
+    await chrome.action.setBadgeText({ text });
+}
+
+async function updateAuthState(authState) {
+    await setAuthState(authState);
+    await updateBadge(authState);
+}
+
+// runs checkStreams unless loggeed out; switches to logged out if token cannot be renewed
+async function runCheck() {
+    if ((await getAuthState()) === AUTH_STATE.LOGGED_OUT) {
+        return;
+    }
+    try {
+        await checkStreams();
+    } catch (error) {
+        if (error instanceof NotLoggedInError) {
+            logger.warn("Twitch login expired, waiting for user to log in again.");
+            await updateAuthState(AUTH_STATE.LOGGED_OUT);
+            return;
+        }
+        throw error;
+    }
+}
+
 // create alarm first before checking streams
 async function setup() {
     await chrome.alarms.create(ALARM_NAME, { periodInMinutes: CHECK_INTERVAL_MINUTES });
+    await chrome.action.setBadgeBackgroundColor({ color: BADGE_COLOR });
+    await updateBadge(await getAuthState());
     try {
-        await checkStreams();
+        await runCheck();
     } catch (error) {
         logger.error("Initial check failed: ", error);
     }
@@ -93,7 +129,7 @@ chrome.runtime.onStartup.addListener(setup); // browser start
 chrome.alarms.onAlarm.addListener(async (alarm) => {
     if (alarm.name !== ALARM_NAME) return;
     try {
-        await checkStreams();
+        await runCheck();
     } catch (error) {
         logger.error("Error checking streams:", error);
     }
@@ -104,11 +140,42 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         handleManualRefresh(sendResponse);
         return true;
     }
+    if (message.type === "LOGIN") {
+        handleLogin(sendResponse);
+        return true;
+    }
+    if (message.type === "LOGOUT") {
+        handleLogout(sendResponse);
+        return true;
+    }
 });
+
+async function handleLogin(sendResponse) {
+    try {
+        await login(true);
+    } catch (error) {
+        logger.warn("Login failed:", error.message);
+        sendResponse({ success: false });
+        return;
+    }
+    await updateAuthState(AUTH_STATE.LOGGED_IN);
+    sendResponse({ success: true });
+    try {
+        await runCheck();
+    } catch (error) {
+        logger.error("Check after login failed:", error);
+    }
+}
+
+async function handleLogout(sendResponse) {
+    await logout();
+    await updateAuthState(AUTH_STATE.LOGGED_OUT);
+    sendResponse({ success: true });
+}
 
 async function handleManualRefresh(sendResponse) {
     try {
-        await checkStreams();
+        await runCheck();
         sendResponse({
             success: true,
         });

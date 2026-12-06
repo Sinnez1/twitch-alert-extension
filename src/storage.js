@@ -1,6 +1,11 @@
 import { Logger } from "./utils/logger.js";
 const logger = new Logger("Storage");
 
+export const AUTH_STATE = {
+    LOGGED_IN: "logged_in",
+    LOGGED_OUT: "logged_out",
+};
+
 // get tracked channels synced across devices
 export async function getTrackedChannels() {
     const { channels = [] } = await chrome.storage.sync.get("channels");
@@ -50,4 +55,14 @@ export async function getLiveStreams() {
 export async function getLastChecked() {
     const { lastChecked } = await chrome.storage.local.get("lastChecked");
     return lastChecked;
+}
+
+// whether the user is logged in to Twitch; missing means a fresh install, so logged out
+export async function getAuthState() {
+    const { authState = AUTH_STATE.LOGGED_OUT } = await chrome.storage.local.get("authState");
+    return authState;
+}
+
+export async function setAuthState(authState) {
+    await chrome.storage.local.set({ authState });
 }
