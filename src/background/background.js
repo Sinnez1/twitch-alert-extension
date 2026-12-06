@@ -85,7 +85,7 @@ chrome.notifications.onClicked.addListener((notificationId) => {
 });
 
 async function updateBadge(authState) {
-    const text = authState === AUTH_STATE.LOGGED_IN ? LOGGED_OUT_BADGE : "";
+    const text = authState === AUTH_STATE.LOGGED_OUT ? LOGGED_OUT_BADGE : "";
     await chrome.action.setBadgeText({ text });
 }
 
@@ -94,7 +94,7 @@ async function updateAuthState(authState) {
     await updateBadge(authState);
 }
 
-// runs checkStreams unless loggeed out; switches to logged out if token cannot be renewed
+// runs checkStreams unless logged out; switches to logged out if token cannot be renewed
 async function runCheck() {
     if ((await getAuthState()) === AUTH_STATE.LOGGED_OUT) {
         return;
