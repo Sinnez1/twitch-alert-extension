@@ -78,6 +78,9 @@ Login uses Twitch's implicit grant flow through `chrome.identity.launchWebAuthFl
 with Twitch every hour. If Twitch rejects it, the extension tries one silent re-login. If that fails it
 switches to logged out and shows the "!" badge.
 
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for diagrams of the components, the live check and the
+login flow.
+
 ### Using your own Twitch app (forks)
 
 The client ID in `src/config.js` and the `key` in `manifest.json` belong to this project's Twitch app.
